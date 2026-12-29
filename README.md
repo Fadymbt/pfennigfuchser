@@ -20,6 +20,7 @@ pn install
 | `pn format`       | Formats all files with Prettier   |
 | `pn format:check` | Checks formatting without changes |
 | `pn typecheck`    | Checks types in every package     |
+| `pn test`         | Runs the tests in every package   |
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). A Git hook checks them.
 
