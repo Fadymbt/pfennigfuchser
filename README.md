@@ -58,6 +58,8 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - **Everything in Docker:** every developer uses the same versions, and CI starts the same stack.
 - **Prisma 7 instead of 8:** 8.0 came out days before this project started and lacks most nested writes, which invoices with lines need.
 - **Tests on a real database:** unique keys and cascades are database rules, so a mock could not prove them.
+- **Sessions instead of JWT:** a session row can be deleted, so logging out works at once. The database only holds a hash of the token.
+- **argon2id from Node.js itself:** the hash that OWASP recommends first, without a native package to build.
 - **Pinned CI actions:** workflows use commit hashes, because a tag can be moved to different code.
 
 ## License
