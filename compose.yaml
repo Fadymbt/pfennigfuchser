@@ -6,6 +6,9 @@ x-node: &node
     dockerfile: dev.Dockerfile
   volumes:
     - .:/app
+  environment:
+    DATABASE_URL: postgresql://${POSTGRES_USER:-pfennigfuchser}:${POSTGRES_PASSWORD:-local-dev-only}@db:5432/${POSTGRES_DB:-pfennigfuchser}
+    TEST_DATABASE_URL: postgresql://${POSTGRES_USER:-pfennigfuchser}:${POSTGRES_PASSWORD:-local-dev-only}@db:5432/pfennigfuchser_test
 
 services:
   # Runs one-off commands: docker compose run --rm node pnpm <command>
@@ -33,6 +36,16 @@ services:
       interval: 5s
       retries: 10
 
+  # Applies new database migrations, then stops.
+  migrate:
+    <<: *node
+    command: pnpm --filter api db:deploy
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+
   api:
     <<: *node
     command: pnpm --filter api dev
@@ -40,10 +53,8 @@ services:
     ports:
       - 127.0.0.1:3000:3000
     depends_on:
-      deps:
+      migrate:
         condition: service_completed_successfully
-      db:
-        condition: service_healthy
     healthcheck:
       test:
         - CMD
