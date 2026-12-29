@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Secrets: only the example file may be committed
+.env
+.env.*
+!.env.example
+
+.DS_Store
+.idea/
+.vscode/
