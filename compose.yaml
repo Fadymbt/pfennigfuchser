@@ -1,9 +1,69 @@
+# Node.js toolbox image, shared by every service that runs our code.
+x-node: &node
+  image: pfennigfuchser-dev
+  build:
+    context: docker
+    dockerfile: dev.Dockerfile
+  volumes:
+    - .:/app
+
 services:
   # Runs one-off commands: docker compose run --rm node pnpm <command>
   node:
-    build:
-      context: docker
-      dockerfile: dev.Dockerfile
+    <<: *node
     profiles: [tools]
+
+  # Installs packages once, before the API and web app start.
+  deps:
+    <<: *node
+    command: pnpm install --frozen-lockfile
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pfennigfuchser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+      POSTGRES_DB: ${POSTGRES_DB:-pfennigfuchser}
+    ports:
+      - 127.0.0.1:5432:5432
     volumes:
-      - .:/app
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 5s
+      retries: 10
+
+  api:
+    <<: *node
+    command: pnpm --filter api dev
+    init: true
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1))"
+      interval: 5s
+      retries: 10
+
+  web:
+    <<: *node
+    command: pnpm --filter web dev
+    init: true
+    environment:
+      API_URL: http://api:3000
+    ports:
+      - 127.0.0.1:5173:5173
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
