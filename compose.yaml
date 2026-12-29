@@ -1,0 +1,9 @@
+services:
+  # Runs one-off commands: docker compose run --rm node pnpm <command>
+  node:
+    build:
+      context: docker
+      dockerfile: dev.Dockerfile
+    profiles: [tools]
+    volumes:
+      - .:/app
