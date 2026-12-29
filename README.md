@@ -37,6 +37,10 @@ alias pn='docker compose run --rm node pnpm'
 | `pn test`         | Runs the tests in every package   |
 | `pn build`        | Builds the API and the web app    |
 
+The tests use a real PostgreSQL, so start it first with `docker compose up -d --wait db`.
+
+After changing `apps/api/prisma/schema.prisma`, create a migration with `pn --filter api db:migrate --name what_changed`.
+
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). A Git hook and CI check them.
 
 ## Project structure
@@ -52,6 +56,8 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - **Fastify with Zod:** one schema per endpoint gives validation, TypeScript types and API docs, so they cannot drift apart.
 - **One origin for page and API:** the web server forwards `/api`, so login cookies work without CORS.
 - **Everything in Docker:** every developer uses the same versions, and CI starts the same stack.
+- **Prisma 7 instead of 8:** 8.0 came out days before this project started and lacks most nested writes, which invoices with lines need.
+- **Tests on a real database:** unique keys and cascades are database rules, so a mock could not prove them.
 - **Pinned CI actions:** workflows use commit hashes, because a tag can be moved to different code.
 
 ## License
