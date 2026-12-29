@@ -1,5 +1,7 @@
 # Pfennigfuchser
 
+[![CI](https://github.com/Fadymbt/pfennigfuchser/actions/workflows/ci.yml/badge.svg)](https://github.com/Fadymbt/pfennigfuchser/actions/workflows/ci.yml)
+
 Open-source invoicing for freelancers and small businesses in Germany, with valid e-invoices (XRechnung and ZUGFeRD, EN 16931).
 
 > **Status:** early development. The app starts, but has no invoicing features yet.
@@ -33,8 +35,24 @@ alias pn='docker compose run --rm node pnpm'
 | `pn format:check` | Checks formatting without changes |
 | `pn typecheck`    | Checks types in every package     |
 | `pn test`         | Runs the tests in every package   |
+| `pn build`        | Builds the API and the web app    |
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). A Git hook checks them.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). A Git hook and CI check them.
+
+## Project structure
+
+| Path       | Contents                                         |
+| ---------- | ------------------------------------------------ |
+| `apps/api` | Fastify API with Zod schemas and OpenAPI docs    |
+| `apps/web` | React app with Vite, Tailwind CSS and shadcn/ui  |
+| `docker`   | Development image with the right Node.js version |
+
+## Design decisions
+
+- **Fastify with Zod:** one schema per endpoint gives validation, TypeScript types and API docs, so they cannot drift apart.
+- **One origin for page and API:** the web server forwards `/api`, so login cookies work without CORS.
+- **Everything in Docker:** every developer uses the same versions, and CI starts the same stack.
+- **Pinned CI actions:** workflows use commit hashes, because a tag can be moved to different code.
 
 ## License
 
