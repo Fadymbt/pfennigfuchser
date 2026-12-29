@@ -1,0 +1,3 @@
+#!/bin/sh
+# Checks the commit message against Conventional Commits, inside Docker.
+exec docker compose run --rm -T node pnpm exec commitlint < "$1"
