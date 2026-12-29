@@ -2,16 +2,28 @@
 
 Open-source invoicing for freelancers and small businesses in Germany, with valid e-invoices (XRechnung and ZUGFeRD, EN 16931).
 
-> **Status:** early development. Nothing to run yet.
+> **Status:** early development. The app starts, but has no invoicing features yet.
+
+## Run it locally
+
+You only need Git and Docker. Node.js, pnpm and PostgreSQL run in containers.
+
+```bash
+git clone https://github.com/Fadymbt/pfennigfuchser.git
+cd pfennigfuchser
+docker compose up -d --wait
+```
+
+- Web app: http://localhost:5173
+- API docs: http://localhost:5173/api/docs
+
+Stop everything with `docker compose down`.
 
 ## Development
-
-You only need Git and Docker. Node.js and pnpm run inside a container.
 
 ```bash
 git config core.hooksPath .githooks
 alias pn='docker compose run --rm node pnpm'
-pn install
 ```
 
 | Command           | What it does                      |
