@@ -6,10 +6,15 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from 'fastify-type-provider-zod';
+import { authRoutes } from './auth/routes.ts';
+import type { Database } from './database.ts';
 import { healthRoutes } from './health/routes.ts';
 
 // Builds the app without starting it, so tests can call it without a port.
-export async function buildApp(options: FastifyServerOptions = {}) {
+export async function buildApp(
+  db: Database,
+  options: FastifyServerOptions = {},
+) {
   const app = Fastify(options);
 
   app.setValidatorCompiler(validatorCompiler);
@@ -22,6 +27,7 @@ export async function buildApp(options: FastifyServerOptions = {}) {
   await app.register(swaggerUi, { routePrefix: '/api/docs' });
 
   await app.register(healthRoutes, { prefix: '/api' });
+  await app.register(authRoutes, { prefix: '/api/auth', db });
 
   return app;
 }
