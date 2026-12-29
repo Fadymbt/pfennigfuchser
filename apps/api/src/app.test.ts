@@ -1,14 +1,20 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app.ts';
+import { createDatabase } from './database.ts';
+
+const db = createDatabase(process.env.TEST_DATABASE_URL ?? '');
 
 describe('API skeleton', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
 
   beforeAll(async () => {
-    app = await buildApp();
+    app = await buildApp(db);
   });
 
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await app.close();
+    await db.$disconnect();
+  });
 
   it('reports that it is healthy', async () => {
     const response = await app.inject('/api/health');
