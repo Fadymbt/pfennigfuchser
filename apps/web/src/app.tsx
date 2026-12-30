@@ -1,7 +1,10 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { RequireLogin, RequireLogout } from '@/auth/guards';
 import { LoginPage } from '@/auth/login-page';
 import { SignUpPage } from '@/auth/sign-up-page';
+import { BusinessArea } from '@/business/business-area';
+import { BusinessSettingsPage } from '@/business/business-settings-page';
+import { NewBusinessPage } from '@/business/new-business-page';
 import { HomePage } from '@/home-page';
 import { AccountLanguage, AddLanguage, LanguageFromUrl } from '@/i18n/routes';
 import { LandingPage } from '@/landing-page';
@@ -26,6 +29,12 @@ export const App = () => (
         <Route path="app" element={<RequireLogin />}>
           <Route element={<AccountLanguage />}>
             <Route index element={<HomePage />} />
+            <Route path="new" element={<NewBusinessPage />} />
+            <Route path=":businessId" element={<BusinessArea />}>
+              <Route index element={<Navigate to="settings" replace />} />
+              <Route path="settings" element={<BusinessSettingsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

@@ -1,0 +1,70 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useOutletContext } from 'react-router';
+import { ApiError, get, post, put } from '@/lib/api';
+
+export type BusinessDetails = {
+  name: string;
+  street: string;
+  postalCode: string;
+  city: string;
+  taxNumber: string | null;
+  vatId: string | null;
+  isSmallBusiness: boolean;
+  iban: string | null;
+  bic: string | null;
+  paymentTermDays: number;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string | null;
+};
+
+type Membership = {
+  id: string;
+  name: string;
+  role: 'owner' | 'approver' | 'editor' | 'viewer';
+};
+
+export type Business = BusinessDetails & Membership;
+
+const listKey = ['businesses'];
+const businessKey = (id: string) => [...listKey, id];
+
+export const useBusinesses = () =>
+  useQuery({
+    queryKey: listKey,
+    queryFn: async () => (await get('/businesses')) as Membership[],
+  });
+
+export const useBusiness = (id: string) =>
+  useQuery({
+    queryKey: businessKey(id),
+    queryFn: async () => (await get(`/businesses/${id}`)) as Business,
+    // An answer such as "not found" stays the same, so asking again is useless.
+    retry: (count, error) => !(error instanceof ApiError) && count < 3,
+  });
+
+/** The business whose pages are open. BusinessArea has loaded it already. */
+export const useCurrentBusiness = () => useOutletContext<Business>();
+
+const useStoreBusiness = () => {
+  const queryClient = useQueryClient();
+
+  return (business: Business) => {
+    queryClient.setQueryData(businessKey(business.id), business);
+    return queryClient.invalidateQueries({ queryKey: listKey, exact: true });
+  };
+};
+
+export const useCreateBusiness = () =>
+  useMutation({
+    mutationFn: async (details: BusinessDetails) =>
+      (await post('/businesses', details)) as Business,
+    onSuccess: useStoreBusiness(),
+  });
+
+export const useSaveBusiness = (id: string) =>
+  useMutation({
+    mutationFn: async (details: BusinessDetails) =>
+      (await put(`/businesses/${id}`, details)) as Business,
+    onSuccess: useStoreBusiness(),
+  });

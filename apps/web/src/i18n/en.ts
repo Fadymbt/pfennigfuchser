@@ -1,6 +1,7 @@
 export const en = {
   common: {
     loading: 'Loading…',
+    optional: 'optional',
     serverDown: 'The server cannot be reached. Please reload the page.',
   },
   landing: {
@@ -30,6 +31,8 @@ export const en = {
   errors: {
     emailTaken: 'An account with this email already exists.',
     invalidCredentials: 'The email or the password is wrong.',
+    invalidIban: 'This IBAN is not valid. Please check it for typing errors.',
+    taxIdMissing: 'Please enter a tax number or a VAT ID.',
     tooManyTries: 'Too many tries. Please wait a minute.',
     serverDown: 'The server cannot be reached.',
     unknown: 'Something went wrong. Please try again.',
@@ -37,7 +40,37 @@ export const en = {
   home: {
     title: 'Home',
     welcome: 'Welcome, {{name}}',
-    next: 'Next, you will add your business here.',
+    next: 'Add your business to get started. Its details will be on your invoices.',
+    choose: 'Which business do you want to open?',
+  },
+  business: {
+    add: 'Add a business',
+    addText:
+      'These details will be on your invoices. You can change them later.',
+    create: 'Create business',
+    details: 'Business details',
+    save: 'Save changes',
+    saved: 'Your changes are saved.',
+    ownerOnly: 'Only the owner can change these details.',
+    example: 'For example {{value}}',
+    address: 'Name and address',
+    name: 'Business name',
+    street: 'Street and number',
+    postalCode: 'Postal code',
+    city: 'City',
+    tax: 'Tax',
+    taxHint: 'Your invoices need at least one of the two numbers.',
+    taxNumber: 'Tax number',
+    vatId: 'VAT ID',
+    isSmallBusiness: 'Small business without VAT (§ 19 UStG)',
+    isSmallBusinessHint: 'Your invoices will then show no VAT.',
+    payment: 'Payment',
+    paymentTermDays: 'Days to pay an invoice',
+    contact: 'Contact person',
+    contactHint: 'Your clients can ask this person about an invoice.',
+    contactName: 'Name',
+    contactPhone: 'Phone',
+    contactPhoneHint: 'Needed for e-invoices in the XRechnung format.',
   },
   notFound: {
     title: 'Page not found',

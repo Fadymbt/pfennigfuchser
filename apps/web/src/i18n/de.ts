@@ -3,6 +3,7 @@ import type { Texts } from './en';
 export const de: Texts = {
   common: {
     loading: 'Wird geladen …',
+    optional: 'optional',
     serverDown:
       'Der Server ist nicht erreichbar. Bitte laden Sie die Seite neu.',
   },
@@ -33,6 +34,9 @@ export const de: Texts = {
   errors: {
     emailTaken: 'Mit dieser E-Mail gibt es bereits ein Konto.',
     invalidCredentials: 'Die E-Mail oder das Passwort ist falsch.',
+    invalidIban:
+      'Diese IBAN ist ungültig. Bitte prüfen Sie sie auf Tippfehler.',
+    taxIdMissing: 'Bitte geben Sie eine Steuernummer oder eine USt-IdNr. ein.',
     tooManyTries: 'Zu viele Versuche. Bitte warten Sie eine Minute.',
     serverDown: 'Der Server ist nicht erreichbar.',
     unknown: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es noch einmal.',
@@ -40,7 +44,37 @@ export const de: Texts = {
   home: {
     title: 'Start',
     welcome: 'Willkommen, {{name}}',
-    next: 'Als Nächstes legen Sie hier Ihr Unternehmen an.',
+    next: 'Legen Sie zuerst Ihr Unternehmen an. Die Angaben stehen später auf Ihren Rechnungen.',
+    choose: 'Welches Unternehmen möchten Sie öffnen?',
+  },
+  business: {
+    add: 'Unternehmen anlegen',
+    addText:
+      'Diese Angaben stehen später auf Ihren Rechnungen. Sie können sie jederzeit ändern.',
+    create: 'Unternehmen anlegen',
+    details: 'Unternehmensdaten',
+    save: 'Änderungen speichern',
+    saved: 'Ihre Änderungen sind gespeichert.',
+    ownerOnly: 'Nur der Inhaber kann diese Angaben ändern.',
+    example: 'Zum Beispiel {{value}}',
+    address: 'Name und Anschrift',
+    name: 'Name des Unternehmens',
+    street: 'Straße und Hausnummer',
+    postalCode: 'Postleitzahl',
+    city: 'Ort',
+    tax: 'Steuern',
+    taxHint: 'Ihre Rechnungen brauchen mindestens eine der beiden Nummern.',
+    taxNumber: 'Steuernummer',
+    vatId: 'USt-IdNr.',
+    isSmallBusiness: 'Kleinunternehmen ohne Umsatzsteuer (§ 19 UStG)',
+    isSmallBusinessHint: 'Ihre Rechnungen enthalten dann keine Umsatzsteuer.',
+    payment: 'Zahlung',
+    paymentTermDays: 'Zahlungsziel in Tagen',
+    contact: 'Ansprechperson',
+    contactHint: 'An diese Person wendet sich Ihre Kundschaft bei Fragen.',
+    contactName: 'Name',
+    contactPhone: 'Telefon',
+    contactPhoneHint: 'Nötig für E-Rechnungen im Format XRechnung.',
   },
   notFound: {
     title: 'Seite nicht gefunden',

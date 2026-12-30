@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react';
+import { NavLink } from 'react-router';
+
+type SideMenuProps = { title: string; links: ReactNode; children: ReactNode };
+
+/** The menu is on the left, or above the page on small screens. */
+export const SideMenu = ({ title, links, children }: SideMenuProps) => (
+  <div className="flex flex-1 flex-col md:flex-row">
+    <nav
+      aria-label={title}
+      className="on-navy flex flex-col gap-2 border-t px-2 py-3 md:w-60 md:shrink-0 md:border-t-0"
+    >
+      <p className="truncate px-3 text-sm">{title}</p>
+      <div className="flex flex-wrap gap-1 md:flex-col">{links}</div>
+    </nav>
+    <div className="min-w-0 flex-1">{children}</div>
+  </div>
+);
+
+type SideMenuLinkProps = { to: string; icon: ReactNode; children: ReactNode };
+
+export const SideMenuLink = ({ to, icon, children }: SideMenuLinkProps) => (
+  <NavLink
+    to={to}
+    className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 font-medium text-sidebar-foreground no-underline hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground [&_svg]:size-4.5"
+  >
+    {icon}
+    {children}
+  </NavLink>
+);
