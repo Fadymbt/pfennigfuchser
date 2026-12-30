@@ -1,10 +1,97 @@
-import { render, screen } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/app';
 
-it('shows the app name as the main heading', () => {
-  render(<App />);
+const user = {
+  id: '1',
+  email: 'erika@example.com',
+  name: 'Erika',
+  locale: 'de',
+};
 
-  const heading = screen.getByRole('heading', { level: 1 });
-  expect(heading.textContent).toBe('Pfennigfuchser');
+const json = (status: number, body: object) => Response.json(body, { status });
+
+// Stands in for the API. Each test sets the answers it needs.
+const answers = new Map<string, () => Response>();
+
+const open = (path: string) => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+};
+
+const logIn = async () => {
+  await userEvent.type(await screen.findByLabelText('Email'), user.email);
+  await userEvent.type(screen.getByLabelText('Password'), 'my long password');
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+};
+
+describe('app', () => {
+  beforeEach(() => {
+    answers.clear();
+    answers.set('/api/auth/me', () => json(401, { code: 'NOT_LOGGED_IN' }));
+    vi.stubGlobal('fetch', (path: string) =>
+      Promise.resolve(answers.get(path)?.() ?? json(404, {})),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the app name as the main heading', () => {
+    open('/');
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.textContent).toBe('Pfennigfuchser');
+  });
+
+  it('sends visitors to the login page', async () => {
+    open('/app');
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
+  });
+
+  it('opens the app after a login and closes it after a logout', async () => {
+    answers.set('/api/auth/login', () => json(200, user));
+    answers.set('/api/auth/logout', () => new Response(null, { status: 204 }));
+    open('/login');
+
+    await logIn();
+    expect(
+      await screen.findByRole('heading', { name: 'Welcome, Erika' }),
+    ).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
+  });
+
+  it('says so when the password is wrong', async () => {
+    answers.set('/api/auth/login', () =>
+      json(401, { code: 'INVALID_CREDENTIALS' }),
+    );
+    open('/login');
+
+    await logIn();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe('The email or the password is wrong.');
+  });
+
+  it('keeps logged-in users away from the sign-up page', async () => {
+    answers.set('/api/auth/me', () => json(200, user));
+    open('/sign-up');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Welcome, Erika' }),
+    ).toBeTruthy();
+  });
 });
