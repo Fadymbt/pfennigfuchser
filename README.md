@@ -61,6 +61,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - **Sessions instead of JWT:** a session row can be deleted, so logging out works at once. The database only holds a hash of the token.
 - **argon2id from Node.js itself:** the hash that OWASP recommends first, without a native package to build.
 - **Pinned CI actions:** workflows use commit hashes, because a tag can be moved to different code.
+- **One place for the look:** colors, fonts and headings are in `apps/web/src/index.css`, everything else is in `apps/web/src/components`. ESLint rejects styles in pages.
 
 ## License
 

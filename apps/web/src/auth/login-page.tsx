@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { AuthForm, Field } from './form';
+import { Field, Form } from '@/components/form';
+import { Page } from '@/components/page';
 import { useLogin } from './user';
 
 export const LoginPage = () => {
@@ -9,35 +10,32 @@ export const LoginPage = () => {
   const { search } = useLocation(); // keeps the page to open after login
 
   return (
-    <AuthForm
-      title={t('auth.login')}
-      submitLabel={t('auth.login')}
-      isPending={login.isPending}
-      error={login.error}
-      onSubmit={({ email = '', password = '' }) => {
-        login.mutate({ email, password });
-      }}
-      footer={
-        <>
-          {t('auth.noAccount')}{' '}
-          <Link className="underline" to={{ pathname: '../sign-up', search }}>
-            {t('auth.signUp')}
-          </Link>
-        </>
-      }
-    >
-      <Field
-        label={t('auth.email')}
-        name="email"
-        type="email"
-        autoComplete="email"
-      />
-      <Field
-        label={t('auth.password')}
-        name="password"
-        type="password"
-        autoComplete="current-password"
-      />
-    </AuthForm>
+    <Page card title={t('auth.login')}>
+      <Form
+        submitLabel={t('auth.login')}
+        isPending={login.isPending}
+        error={login.error}
+        onSubmit={({ email = '', password = '' }) => {
+          login.mutate({ email, password });
+        }}
+      >
+        <Field
+          label={t('auth.email')}
+          name="email"
+          type="email"
+          autoComplete="email"
+        />
+        <Field
+          label={t('auth.password')}
+          name="password"
+          type="password"
+          autoComplete="current-password"
+        />
+      </Form>
+      <p>
+        {t('auth.noAccount')}{' '}
+        <Link to={{ pathname: '../sign-up', search }}>{t('auth.signUp')}</Link>
+      </p>
+    </Page>
   );
 };

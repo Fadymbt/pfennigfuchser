@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
+import { PageMessage } from '@/components/page';
 import { useUser } from './user';
 
 // These only decide which page to show. The API checks every request itself.
@@ -7,13 +8,9 @@ const Guard = ({ allow, otherwise }: { allow: boolean; otherwise: string }) => {
   const { t } = useTranslation();
   const { data: user, isPending, isError } = useUser();
 
-  if (isPending) return <p className="p-8">{t('common.loading')}</p>;
+  if (isPending) return <PageMessage>{t('common.loading')}</PageMessage>;
   if (isError) {
-    return (
-      <p role="alert" className="p-8">
-        {t('common.serverDown')}
-      </p>
-    );
+    return <PageMessage role="alert">{t('common.serverDown')}</PageMessage>;
   }
 
   return (user !== null) === allow ? (
