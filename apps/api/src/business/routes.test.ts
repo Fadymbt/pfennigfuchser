@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../app.ts';
-import { createSession } from '../auth/sessions.ts';
 import { createDatabase } from '../database.ts';
 import type { Role } from '../generated/prisma/client.ts';
+import { createUser } from '../../test/users.ts';
 
 const db = createDatabase(process.env.TEST_DATABASE_URL ?? '');
 
@@ -35,18 +35,6 @@ describe('businesses', () => {
     await db.$disconnect();
   });
 
-  // Creates the user directly, because these tests are not about the login.
-  const newUser = async () => {
-    const user = await db.user.create({
-      data: {
-        email: `${randomUUID()}@example.com`,
-        passwordHash: 'not-a-real-hash',
-        name: 'Erika Mustermann',
-      },
-    });
-    return { id: user.id, session: await createSession(db, user.id) };
-  };
-
   const send = (
     session: string,
     method: 'GET' | 'POST' | 'PUT',
@@ -64,7 +52,7 @@ describe('businesses', () => {
     (await send(session, 'POST', '', details)).json<{ id: string }>();
 
   it('makes the creator the owner and adds a department', async () => {
-    const { id: userId, session } = await newUser();
+    const { id: userId, session } = await createUser(db);
 
     const response = await send(session, 'POST', '', details);
 
@@ -87,7 +75,7 @@ describe('businesses', () => {
     ['TAX_ID_MISSING', { taxNumber: null, vatId: null }],
     ['INVALID_IBAN', { iban: 'DE89370400440532013001' }],
   ])('answers %s when the details are wrong', async (code, change) => {
-    const { session } = await newUser();
+    const { session } = await createUser(db);
 
     const response = await send(session, 'POST', '', { ...details, ...change });
 
@@ -96,8 +84,8 @@ describe('businesses', () => {
   });
 
   it('lists only the own businesses', async () => {
-    const erika = await newUser();
-    const max = await newUser();
+    const erika = await createUser(db);
+    const max = await createUser(db);
     const { id } = await createBusiness(erika.session);
     await createBusiness(max.session);
 
@@ -109,8 +97,8 @@ describe('businesses', () => {
   });
 
   it('hides a business from strangers', async () => {
-    const { id } = await createBusiness((await newUser()).session);
-    const { session } = await newUser();
+    const { id } = await createBusiness((await createUser(db)).session);
+    const { session } = await createUser(db);
 
     const read = await send(session, 'GET', `/${id}`);
     const change = await send(session, 'PUT', `/${id}`, details);
@@ -127,8 +115,10 @@ describe('businesses', () => {
     ['editor', 403],
     ['viewer', 403],
   ])('answers an %s who changes the details with %i', async (role, status) => {
-    const { id: businessId } = await createBusiness((await newUser()).session);
-    const { id: userId, session } = await newUser();
+    const { id: businessId } = await createBusiness(
+      (await createUser(db)).session,
+    );
+    const { id: userId, session } = await createUser(db);
     await db.membership.create({ data: { userId, businessId, role } });
 
     const response = await send(session, 'PUT', `/${businessId}`, {

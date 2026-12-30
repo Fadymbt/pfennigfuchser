@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { requireUser } from '../auth/require-user.ts';
 import type { Database } from '../database.ts';
 import { errorResponse } from '../errors.ts';
+import { role } from '../schemas.ts';
 import { isValidIban } from './iban.ts';
 import { requireMember } from './require-member.ts';
 
@@ -33,8 +34,6 @@ const businessBody = z.object({
   contactEmail: z.string().trim().pipe(z.email()),
   contactPhone: text.nullable(),
 });
-
-const role = z.enum(['owner', 'approver', 'editor', 'viewer']);
 
 const businessResponse = businessBody.extend({ id: z.uuid(), role });
 

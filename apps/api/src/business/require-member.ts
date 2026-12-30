@@ -4,8 +4,12 @@ import { requireUser } from '../auth/require-user.ts';
 import type { Database } from '../database.ts';
 import type { Role } from '../generated/prisma/client.ts';
 
-const NotFound = createError('NOT_FOUND', 'This does not exist', 404);
-const NotAllowed = createError('NOT_ALLOWED', 'Your role cannot do this', 403);
+export const NotFound = createError('NOT_FOUND', 'This does not exist', 404);
+export const NotAllowed = createError(
+  'NOT_ALLOWED',
+  'Your role cannot do this',
+  403,
+);
 
 const everyRole: Role[] = ['owner', 'approver', 'editor', 'viewer'];
 

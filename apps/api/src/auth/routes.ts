@@ -3,9 +3,9 @@ import createError from '@fastify/error';
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import type { Database } from '../database.ts';
+import { type Database, isDuplicate } from '../database.ts';
 import { errorResponse } from '../errors.ts';
-import { Prisma } from '../generated/prisma/client.ts';
+import { email } from '../schemas.ts';
 import { hashPassword, verifyPassword } from './password.ts';
 import { COOKIE_NAME, requireUser } from './require-user.ts';
 import { createSession, deleteSession, SESSION_DAYS } from './sessions.ts';
@@ -16,8 +16,6 @@ const cookieOptions: CookieSerializeOptions = {
   secure: true, // only sent over HTTPS, and browsers also allow localhost
   sameSite: 'lax', // other websites cannot send requests in the user's name
 };
-
-const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
 const locale = z.enum(['de', 'en']);
 
@@ -83,10 +81,7 @@ export const authRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
       const user = await db.user
         .create({ data: { ...profile, passwordHash } })
         .catch((error: unknown) => {
-          const isDuplicate =
-            error instanceof Prisma.PrismaClientKnownRequestError &&
-            error.code === 'P2002';
-          throw isDuplicate ? new EmailTaken() : error;
+          throw isDuplicate(error) ? new EmailTaken() : error;
         });
 
       reply.setCookie(

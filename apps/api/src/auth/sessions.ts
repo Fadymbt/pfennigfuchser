@@ -1,21 +1,16 @@
-import { createHash, randomBytes } from 'node:crypto';
 import type { Database } from '../database.ts';
+import { createToken, hashToken } from './tokens.ts';
 
 export const SESSION_DAYS = 30;
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
-
-// The token is long and random, so a fast hash is enough. Only passwords,
-// which people choose themselves, need a slow one.
-const hashToken = (token: string) =>
-  createHash('sha256').update(token).digest('hex');
 
 // Returns the token for the cookie. The database only ever sees its hash.
 export const createSession = async (
   db: Database,
   userId: string,
 ): Promise<string> => {
-  const token = randomBytes(32).toString('base64url');
+  const token = createToken();
   const now = Date.now();
 
   await db.session.deleteMany({

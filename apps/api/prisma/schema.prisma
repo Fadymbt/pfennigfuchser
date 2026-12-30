@@ -14,12 +14,12 @@ enum Locale {
 }
 
 model User {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  email        String    @unique
-  passwordHash String    @map("password_hash")
+  id           String       @id @default(uuid(7)) @db.Uuid
+  email        String       @unique
+  passwordHash String       @map("password_hash")
   name         String
-  locale       Locale    @default(de)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  locale       Locale       @default(de)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   sessions     Session[]
   memberships  Membership[]
 
@@ -64,17 +64,19 @@ model Business {
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   memberships     Membership[]
   departments     Department[]
+  invitations     Invitation[]
 
   @@map("businesses")
 }
 
 model Membership {
-  userId     String   @map("user_id") @db.Uuid
-  businessId String   @map("business_id") @db.Uuid
-  role       Role
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userId      String             @map("user_id") @db.Uuid
+  businessId  String             @map("business_id") @db.Uuid
+  role        Role
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business    Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  departments DepartmentMember[]
 
   @@id([userId, businessId])
   @@index([businessId])
@@ -88,6 +90,37 @@ model Department {
   businessId String    @map("business_id") @db.Uuid
   business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  members DepartmentMember[]
+
   @@unique([businessId, name])
+  @@unique([id, businessId])
   @@map("departments")
+}
+
+// businessId is part of both foreign keys, so the database itself makes sure
+// that the person and the department belong to the same business.
+model DepartmentMember {
+  departmentId String     @map("department_id") @db.Uuid
+  userId       String     @map("user_id") @db.Uuid
+  businessId   String     @map("business_id") @db.Uuid
+  department   Department @relation(fields: [departmentId, businessId], references: [id, businessId], onDelete: Cascade)
+  membership   Membership @relation(fields: [userId, businessId], references: [userId, businessId], onDelete: Cascade)
+
+  @@id([departmentId, userId])
+  @@index([userId, businessId])
+  @@map("department_members")
+}
+
+model Invitation {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  email         String
+  role          Role
+  departmentIds String[] @map("department_ids") @db.Uuid
+  tokenHash     String   @unique @map("token_hash")
+  expiresAt     DateTime @map("expires_at") @db.Timestamptz(3)
+  businessId    String   @map("business_id") @db.Uuid
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, email])
+  @@map("invitations")
 }
