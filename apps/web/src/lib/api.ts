@@ -41,4 +41,6 @@ const send = (method: string) => (path: string, body?: object) =>
 
 export const post = send('POST');
 
+export const put = send('PUT');
+
 export const patch = send('PATCH');

@@ -4,7 +4,7 @@
 
 Open-source invoicing for freelancers and small businesses in Germany, with valid e-invoices (XRechnung and ZUGFeRD, EN 16931).
 
-> **Status:** early development. You can sign up and log in, but there are no invoicing features yet.
+> **Status:** early development. You can sign up and add your business, but there are no invoices yet.
 
 ## Run it locally
 

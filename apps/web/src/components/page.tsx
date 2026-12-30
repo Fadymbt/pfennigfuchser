@@ -25,8 +25,8 @@ export const Page = ({
     <main
       className={
         card
-          ? 'mx-auto max-w-sm px-4 py-16'
-          : 'mx-auto grid max-w-2xl gap-6 px-4 py-10'
+          ? 'mx-auto w-full max-w-sm px-4 py-16'
+          : 'mx-auto grid w-full max-w-3xl gap-6 px-4 py-10'
       }
     >
       <title>

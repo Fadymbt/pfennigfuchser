@@ -44,6 +44,7 @@ describe('app', () => {
     setLanguage('en');
     answers.clear();
     answers.set('/api/auth/me', () => json(401, { code: 'NOT_LOGGED_IN' }));
+    answers.set('/api/businesses', () => json(200, []));
     vi.stubGlobal(
       'fetch',
       vi.fn((path: string) =>

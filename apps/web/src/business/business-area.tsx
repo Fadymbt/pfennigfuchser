@@ -1,0 +1,38 @@
+import { Building2Icon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Outlet, useParams } from 'react-router';
+import { PageMessage } from '@/components/page';
+import { SideMenu, SideMenuLink } from '@/components/side-menu';
+import { ApiError } from '@/lib/api';
+import { NotFoundPage } from '@/not-found-page';
+import { useBusiness } from './business';
+
+// The frame around all pages of one business.
+export const BusinessArea = () => {
+  const { t } = useTranslation();
+  const { businessId = '' } = useParams();
+  const { data: business, error, isPending } = useBusiness(businessId);
+
+  if (isPending) return <PageMessage>{t('common.loading')}</PageMessage>;
+  if (!business) {
+    // 404: no access or no such business. 400: the address holds no valid id.
+    return error instanceof ApiError && [400, 404].includes(error.status) ? (
+      <NotFoundPage />
+    ) : (
+      <PageMessage role="alert">{t('common.serverDown')}</PageMessage>
+    );
+  }
+
+  return (
+    <SideMenu
+      title={business.name}
+      links={
+        <SideMenuLink to="settings" icon={<Building2Icon />}>
+          {t('business.details')}
+        </SideMenuLink>
+      }
+    >
+      <Outlet context={business} />
+    </SideMenu>
+  );
+};
