@@ -1,6 +1,7 @@
 import cookie, { type CookieSerializeOptions } from '@fastify/cookie';
 import createError from '@fastify/error';
 import rateLimit from '@fastify/rate-limit';
+import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Database } from '../database.ts';
@@ -24,12 +25,16 @@ const cookieOptions: CookieSerializeOptions = {
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
+const locale = z.enum(['de', 'en']);
+
 const signUpBody = z.object({
   email,
   password: z.string().min(12).max(128),
   name: z.string().trim().min(1).max(100),
-  locale: z.enum(['de', 'en']).default('de'),
+  locale: locale.default('de'),
 });
+
+const changesBody = z.object({ locale });
 
 const loginBody = z.object({ email, password: z.string().max(128) });
 
@@ -39,7 +44,7 @@ const userResponse = z.object({
   id: z.uuid(),
   email: z.string(),
   name: z.string(),
-  locale: z.enum(['de', 'en']),
+  locale,
 });
 
 const errorResponse = z.object({
@@ -75,6 +80,14 @@ export const authRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
   const sessionCookie = {
     ...cookieOptions,
     maxAge: SESSION_DAYS * 24 * 60 * 60,
+  };
+
+  const requireUser = async (request: FastifyRequest) => {
+    const token = request.cookies[COOKIE_NAME];
+    const user = token && (await findSessionUser(db, token));
+    if (!user) throw new NotLoggedIn();
+
+    return user;
   };
 
   app.post(
@@ -150,12 +163,21 @@ export const authRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
   app.get(
     '/me',
     { schema: { response: { 200: userResponse, 401: errorResponse } } },
-    async (request) => {
-      const token = request.cookies[COOKIE_NAME];
-      const user = token && (await findSessionUser(db, token));
-      if (!user) throw new NotLoggedIn();
+    (request) => requireUser(request),
+  );
 
-      return user;
+  app.patch(
+    '/me',
+    {
+      schema: {
+        body: changesBody,
+        response: { 200: userResponse, 401: errorResponse },
+      },
+    },
+    async (request) => {
+      const { id } = await requireUser(request);
+
+      return db.user.update({ where: { id }, data: request.body });
     },
   );
 };

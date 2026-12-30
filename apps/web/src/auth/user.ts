@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, get, post } from '@/lib/api';
+import type { Language } from '@/i18n';
+import { ApiError, get, patch, post } from '@/lib/api';
 
 export type User = {
   id: string;
   email: string;
   name: string;
-  locale: 'de' | 'en';
+  locale: Language;
 };
 
 const userKey = ['user'];
@@ -36,7 +37,26 @@ export const useLogin = () =>
   useEnter<{ email: string; password: string }>('/auth/login');
 
 export const useSignUp = () =>
-  useEnter<{ name: string; email: string; password: string }>('/auth/sign-up');
+  useEnter<{ name: string; email: string; password: string; locale: Language }>(
+    '/auth/sign-up',
+  );
+
+export const useSaveLanguage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (locale: Language) =>
+      (await patch('/auth/me', { locale })) as User,
+    // Shows the new language at once, without waiting for the answer.
+    onMutate: (locale) => {
+      queryClient.setQueryData<User | null>(
+        userKey,
+        (user) => user && { ...user, locale },
+      );
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: userKey }),
+  });
+};
 
 export const useLogout = () => {
   const queryClient = useQueryClient();

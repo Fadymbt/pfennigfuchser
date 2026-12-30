@@ -4,12 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/app';
+import { setLanguage } from '@/i18n';
 
 const user = {
   id: '1',
   email: 'erika@example.com',
   name: 'Erika',
-  locale: 'de',
+  locale: 'en',
 };
 
 const json = (status: number, body: object) => Response.json(body, { status });
@@ -33,12 +34,21 @@ const logIn = async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 };
 
+const choose = async (role: 'menuitem' | 'menuitemradio', name: string) => {
+  await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+  await userEvent.click(await screen.findByRole(role, { name }));
+};
+
 describe('app', () => {
   beforeEach(() => {
+    setLanguage('en');
     answers.clear();
     answers.set('/api/auth/me', () => json(401, { code: 'NOT_LOGGED_IN' }));
-    vi.stubGlobal('fetch', (path: string) =>
-      Promise.resolve(answers.get(path)?.() ?? json(404, {})),
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((path: string) =>
+        Promise.resolve(answers.get(path)?.() ?? json(404, {})),
+      ),
     );
   });
 
@@ -70,7 +80,7 @@ describe('app', () => {
       await screen.findByRole('heading', { name: 'Welcome, Erika' }),
     ).toBeTruthy();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+    await choose('menuitem', 'Log out');
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
@@ -124,6 +134,73 @@ describe('app', () => {
 
     expect(
       await screen.findByRole('heading', { name: 'Page not found' }),
+    ).toBeTruthy();
+  });
+
+  it('switches to German and saves the choice in the account', async () => {
+    answers.set('/api/auth/me', () => json(200, user));
+    open('/app');
+    await screen.findByRole('heading', { name: 'Welcome, Erika' });
+    answers.set('/api/auth/me', () => json(200, { ...user, locale: 'de' }));
+
+    await choose('menuitemradio', 'Deutsch');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Willkommen, Erika' }),
+    ).toBeTruthy();
+    expect(document.documentElement.lang).toBe('de');
+    expect(fetch).toHaveBeenLastCalledWith(
+      '/api/auth/me',
+      expect.objectContaining({ method: 'PATCH', body: '{"locale":"de"}' }),
+    );
+  });
+
+  it('uses the language of the account after the login', async () => {
+    answers.set('/api/auth/login', () => json(200, { ...user, locale: 'de' }));
+    open('/login');
+
+    await logIn();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Willkommen, Erika' }),
+    ).toBeTruthy();
+  });
+
+  it.each([
+    ['/de', 'Rechnungen für Selbstständige'],
+    ['/en', 'Invoices for freelancers'],
+  ])('opens %s in the language of the address', async (path, slogan) => {
+    open(path);
+
+    expect(await screen.findByText(slogan, { exact: false })).toBeTruthy();
+  });
+
+  it('lets visitors change the language', async () => {
+    open('/en/login');
+    await screen.findByRole('heading', { name: 'Log in' });
+
+    await choose('menuitemradio', 'Deutsch');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Anmelden' }),
+    ).toBeTruthy();
+  });
+
+  it('switches to dark mode and remembers it', async () => {
+    open('/en');
+
+    await choose('menuitemradio', 'Dark');
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('theme')).toBe('dark');
+  });
+
+  it("opens a colleague's link in the language of the own account", async () => {
+    answers.set('/api/auth/me', () => json(200, user));
+    open('/de/app');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Welcome, Erika' }),
     ).toBeTruthy();
   });
 });
