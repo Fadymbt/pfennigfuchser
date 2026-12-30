@@ -34,6 +34,11 @@ const logIn = async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 };
 
+const choose = async (role: 'menuitem' | 'menuitemradio', name: string) => {
+  await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+  await userEvent.click(await screen.findByRole(role, { name }));
+};
+
 describe('app', () => {
   beforeEach(() => {
     setLanguage('en');
@@ -75,7 +80,7 @@ describe('app', () => {
       await screen.findByRole('heading', { name: 'Welcome, Erika' }),
     ).toBeTruthy();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+    await choose('menuitem', 'Log out');
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
   });
 
@@ -138,7 +143,7 @@ describe('app', () => {
     await screen.findByRole('heading', { name: 'Welcome, Erika' });
     answers.set('/api/auth/me', () => json(200, { ...user, locale: 'de' }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Deutsch' }));
+    await choose('menuitemradio', 'Deutsch');
 
     expect(
       await screen.findByRole('heading', { name: 'Willkommen, Erika' }),
@@ -158,6 +163,44 @@ describe('app', () => {
 
     expect(
       await screen.findByRole('heading', { name: 'Willkommen, Erika' }),
+    ).toBeTruthy();
+  });
+
+  it.each([
+    ['/de', 'Rechnungen für Selbstständige'],
+    ['/en', 'Invoices for freelancers'],
+  ])('opens %s in the language of the address', async (path, slogan) => {
+    open(path);
+
+    expect(await screen.findByText(slogan, { exact: false })).toBeTruthy();
+  });
+
+  it('lets visitors change the language', async () => {
+    open('/en/login');
+    await screen.findByRole('heading', { name: 'Log in' });
+
+    await choose('menuitemradio', 'Deutsch');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Anmelden' }),
+    ).toBeTruthy();
+  });
+
+  it('switches to dark mode and remembers it', async () => {
+    open('/en');
+
+    await choose('menuitemradio', 'Dark');
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('theme')).toBe('dark');
+  });
+
+  it("opens a colleague's link in the language of the own account", async () => {
+    answers.set('/api/auth/me', () => json(200, user));
+    open('/de/app');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Welcome, Erika' }),
     ).toBeTruthy();
   });
 });

@@ -21,7 +21,7 @@ export const SignUpPage = () => {
       footer={
         <>
           {t('auth.hasAccount')}{' '}
-          <Link className="underline" to={{ pathname: '/login', search }}>
+          <Link className="underline" to={{ pathname: '../login', search }}>
             {t('auth.login')}
           </Link>
         </>

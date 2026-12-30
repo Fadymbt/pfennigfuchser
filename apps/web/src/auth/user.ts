@@ -47,7 +47,14 @@ export const useSaveLanguage = () => {
   return useMutation({
     mutationFn: async (locale: Language) =>
       (await patch('/auth/me', { locale })) as User,
-    onSuccess: (user) => queryClient.setQueryData(userKey, user),
+    // Shows the new language at once, without waiting for the answer.
+    onMutate: (locale) => {
+      queryClient.setQueryData<User | null>(
+        userKey,
+        (user) => user && { ...user, locale },
+      );
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: userKey }),
   });
 };
 

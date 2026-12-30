@@ -3,6 +3,7 @@ import { RequireLogin, RequireLogout } from '@/auth/guards';
 import { LoginPage } from '@/auth/login-page';
 import { SignUpPage } from '@/auth/sign-up-page';
 import { HomePage } from '@/home-page';
+import { AccountLanguage, AddLanguage, LanguageFromUrl } from '@/i18n/routes';
 import { LandingPage } from '@/landing-page';
 import { Layout } from '@/layout';
 import { NotFoundPage } from '@/not-found-page';
@@ -10,16 +11,27 @@ import { NotFoundPage } from '@/not-found-page';
 export const App = () => (
   <Routes>
     <Route element={<Layout />}>
-      <Route element={<RequireLogout />}>
-        <Route index element={<LandingPage />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="sign-up" element={<SignUpPage />} />
-      </Route>
-      <Route path="app" element={<RequireLogin />}>
-        <Route index element={<HomePage />} />
+      <Route index element={<AddLanguage />} />
+      <Route path="login" element={<AddLanguage />} />
+      <Route path="sign-up" element={<AddLanguage />} />
+      <Route path="app/*" element={<AddLanguage />} />
+
+      <Route path=":language" element={<LanguageFromUrl />}>
+        <Route element={<RequireLogout />}>
+          <Route index element={<LandingPage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="sign-up" element={<SignUpPage />} />
+        </Route>
+
+        <Route path="app" element={<RequireLogin />}>
+          <Route element={<AccountLanguage />}>
+            <Route index element={<HomePage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route path="*" element={<NotFoundPage />} />
     </Route>
   </Routes>
 );

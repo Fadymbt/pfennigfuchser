@@ -22,6 +22,14 @@ export const de: Texts = {
     password: 'Passwort',
     passwordHint: 'Mindestens 12 Zeichen',
   },
+  settings: {
+    title: 'Einstellungen',
+    language: 'Sprache',
+    appearance: 'Darstellung',
+    light: 'Hell',
+    dark: 'Dunkel',
+    system: 'Wie das System',
+  },
   errors: {
     emailTaken: 'Mit dieser E-Mail gibt es bereits ein Konto.',
     invalidCredentials: 'Die E-Mail oder das Passwort ist falsch.',

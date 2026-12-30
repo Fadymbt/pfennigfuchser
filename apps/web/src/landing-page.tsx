@@ -11,12 +11,12 @@ export const LandingPage = () => {
       <h1 className="text-3xl font-bold">Pfennigfuchser</h1>
       <p className="mt-2 text-lg">{t('landing.slogan')}</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link className={buttonVariants({ size: 'lg' })} to="/sign-up">
+        <Link className={buttonVariants({ size: 'lg' })} to="sign-up">
           {t('auth.signUp')}
         </Link>
         <Link
           className={buttonVariants({ size: 'lg', variant: 'outline' })}
-          to="/login"
+          to="login"
         >
           {t('auth.login')}
         </Link>

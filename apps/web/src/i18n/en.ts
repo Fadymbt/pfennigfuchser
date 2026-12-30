@@ -19,6 +19,14 @@ export const en = {
     password: 'Password',
     passwordHint: 'At least 12 characters',
   },
+  settings: {
+    title: 'Settings',
+    language: 'Language',
+    appearance: 'Appearance',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'Like the system',
+  },
   errors: {
     emailTaken: 'An account with this email already exists.',
     invalidCredentials: 'The email or the password is wrong.',
