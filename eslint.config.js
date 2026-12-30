@@ -17,4 +17,13 @@ export default defineConfig(
     extends: [reactHooks.configs.flat.recommended],
   },
   prettier,
+  {
+    // Arrow functions everywhere, except in the files that shadcn/ui generates.
+    ignores: ['apps/web/src/components/ui/**'],
+    rules: {
+      'func-style': ['error', 'expression'],
+      'prefer-arrow-callback': 'error',
+      'arrow-body-style': 'error',
+    },
+  },
 );
