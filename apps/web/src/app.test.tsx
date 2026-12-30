@@ -47,10 +47,10 @@ describe('app', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows the app name as the main heading', () => {
+  it('shows the app name as the main heading', async () => {
     open('/');
 
-    const heading = screen.getByRole('heading', { level: 1 });
+    const heading = await screen.findByRole('heading', { level: 1 });
     expect(heading.textContent).toBe('Pfennigfuchser');
   });
 
@@ -86,12 +86,44 @@ describe('app', () => {
     expect(alert.textContent).toBe('The email or the password is wrong.');
   });
 
-  it('keeps logged-in users away from the sign-up page', async () => {
+  it.each(['/', '/login', '/sign-up'])(
+    'takes logged-in users from %s to the app',
+    async (path) => {
+      answers.set('/api/auth/me', () => json(200, user));
+      open(path);
+
+      expect(
+        await screen.findByRole('heading', { name: 'Welcome, Erika' }),
+      ).toBeTruthy();
+    },
+  );
+
+  it('opens the shared page after the login', async () => {
+    answers.set('/api/auth/login', () => json(200, user));
+    open('/app/some/page?tab=2');
+
+    await logIn();
+
+    // No such page exists yet, so arriving there shows "not found".
+    expect(
+      await screen.findByRole('heading', { name: 'Page not found' }),
+    ).toBeTruthy();
+  });
+
+  it('ignores a link that leads to another website', async () => {
     answers.set('/api/auth/me', () => json(200, user));
-    open('/sign-up');
+    open('/login?next=//evil.example');
 
     expect(
       await screen.findByRole('heading', { name: 'Welcome, Erika' }),
+    ).toBeTruthy();
+  });
+
+  it('says so when a page does not exist', async () => {
+    open('/no-such-page');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Page not found' }),
     ).toBeTruthy();
   });
 });
