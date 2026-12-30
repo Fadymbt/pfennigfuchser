@@ -1,20 +1,14 @@
-import cookie, { type CookieSerializeOptions } from '@fastify/cookie';
+import type { CookieSerializeOptions } from '@fastify/cookie';
 import createError from '@fastify/error';
 import rateLimit from '@fastify/rate-limit';
-import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Database } from '../database.ts';
+import { errorResponse } from '../errors.ts';
 import { Prisma } from '../generated/prisma/client.ts';
 import { hashPassword, verifyPassword } from './password.ts';
-import {
-  createSession,
-  deleteSession,
-  findSessionUser,
-  SESSION_DAYS,
-} from './sessions.ts';
-
-const COOKIE_NAME = 'session';
+import { COOKIE_NAME, requireUser } from './require-user.ts';
+import { createSession, deleteSession, SESSION_DAYS } from './sessions.ts';
 
 const cookieOptions: CookieSerializeOptions = {
   path: '/',
@@ -47,13 +41,6 @@ const userResponse = z.object({
   locale,
 });
 
-const errorResponse = z.object({
-  statusCode: z.number(),
-  code: z.string(),
-  error: z.string(),
-  message: z.string(),
-});
-
 const EmailTaken = createError(
   'EMAIL_TAKEN',
   'An account with this email already exists',
@@ -64,7 +51,6 @@ const InvalidCredentials = createError(
   'The email or the password is wrong',
   401,
 );
-const NotLoggedIn = createError('NOT_LOGGED_IN', 'Please log in first', 401);
 
 // Checked when the email is unknown, so both cases take equally long.
 const unusedHash = await hashPassword('no account uses this password');
@@ -73,21 +59,12 @@ export const authRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
   app,
   { db },
 ) => {
-  await app.register(cookie);
   await app.register(rateLimit, { global: false });
 
   const limit = { rateLimit: { max: 10, timeWindow: '1 minute' } };
   const sessionCookie = {
     ...cookieOptions,
     maxAge: SESSION_DAYS * 24 * 60 * 60,
-  };
-
-  const requireUser = async (request: FastifyRequest) => {
-    const token = request.cookies[COOKIE_NAME];
-    const user = token && (await findSessionUser(db, token));
-    if (!user) throw new NotLoggedIn();
-
-    return user;
   };
 
   app.post(
@@ -163,7 +140,7 @@ export const authRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
   app.get(
     '/me',
     { schema: { response: { 200: userResponse, 401: errorResponse } } },
-    (request) => requireUser(request),
+    (request) => requireUser(db, request),
   );
 
   app.patch(
@@ -175,7 +152,7 @@ export const authRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
       },
     },
     async (request) => {
-      const { id } = await requireUser(request);
+      const { id } = await requireUser(db, request);
 
       return db.user.update({ where: { id }, data: request.body });
     },

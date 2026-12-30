@@ -1,3 +1,4 @@
+import cookie from '@fastify/cookie';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import Fastify, { type FastifyServerOptions } from 'fastify';
@@ -7,6 +8,7 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod';
 import { authRoutes } from './auth/routes.ts';
+import { businessRoutes } from './business/routes.ts';
 import type { Database } from './database.ts';
 import { healthRoutes } from './health/routes.ts';
 
@@ -20,6 +22,7 @@ export const buildApp = async (
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
+  await app.register(cookie);
   await app.register(swagger, {
     openapi: { info: { title: 'Pfennigfuchser API', version: '0.0.0' } },
     transform: jsonSchemaTransform,
@@ -28,6 +31,7 @@ export const buildApp = async (
 
   await app.register(healthRoutes, { prefix: '/api' });
   await app.register(authRoutes, { prefix: '/api/auth', db });
+  await app.register(businessRoutes, { prefix: '/api/businesses', db });
 
   return app;
 };
