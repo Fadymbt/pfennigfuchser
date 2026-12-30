@@ -133,6 +133,20 @@ describe('accounts', () => {
     expect((await getMe(session)).statusCode).toBe(401);
   });
 
+  it('saves the language only for the logged-in user', async () => {
+    const session = sessionOf(await post('sign-up', newAccount()));
+    const other = sessionOf(await post('sign-up', newAccount()));
+    const change = { method: 'PATCH', url: '/api/auth/me' } as const;
+    const payload = { locale: 'en' };
+
+    const visitor = await app.inject({ ...change, payload });
+    await app.inject({ ...change, payload, cookies: { session } });
+
+    expect(visitor.statusCode).toBe(401);
+    expect((await getMe(session)).json()).toMatchObject({ locale: 'en' });
+    expect((await getMe(other)).json()).toMatchObject({ locale: 'de' });
+  });
+
   it('does not accept an expired session', async () => {
     const account = newAccount();
     const session = sessionOf(await post('sign-up', account));
