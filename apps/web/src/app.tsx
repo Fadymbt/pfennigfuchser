@@ -5,7 +5,7 @@ import { SignUpPage } from '@/auth/sign-up-page';
 import { HomePage } from '@/home-page';
 import { AccountLanguage, AddLanguage, LanguageFromUrl } from '@/i18n/routes';
 import { LandingPage } from '@/landing-page';
-import { Layout } from '@/layout';
+import { Layout } from '@/components/layout';
 import { NotFoundPage } from '@/not-found-page';
 
 export const App = () => (

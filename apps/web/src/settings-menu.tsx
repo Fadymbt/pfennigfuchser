@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { useLogout, useSaveLanguage, useUser } from '@/auth/user';
-import { buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,18 +46,17 @@ export const SettingsMenu = () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t('settings.title')}
-        className={buttonVariants({ variant: 'outline', size: 'icon-lg' })}
+        render={<Button variant="ghost" size="icon" />}
       >
         <SettingsIcon />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end">
         {user && (
           <>
             <DropdownMenuGroup>
               <DropdownMenuLabel>
-                <span className="block text-sm text-foreground">
-                  {user.name}
-                </span>
+                {user.name}
+                <br />
                 {user.email}
               </DropdownMenuLabel>
             </DropdownMenuGroup>

@@ -26,4 +26,19 @@ export default defineConfig(
       'arrow-body-style': 'error',
     },
   },
+  {
+    // The look lives in index.css and in the shared components.
+    files: ['apps/web/src/**/*.tsx'],
+    ignores: ['apps/web/src/components/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXAttribute[name.name=/^(className|style)$/]',
+          message:
+            'Use or extend a shared component in src/components instead of styling a page.',
+        },
+      ],
+    },
+  },
 );

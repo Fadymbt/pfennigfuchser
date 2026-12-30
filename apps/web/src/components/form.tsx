@@ -1,10 +1,9 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription } from './ui/alert';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
 import { ApiError } from '@/lib/api';
 
 const errorTexts = {
@@ -48,54 +47,41 @@ export const Field = ({ label, hint, ...input }: FieldProps) => {
   );
 };
 
-type AuthFormProps = {
-  title: string;
+type FormProps = {
   submitLabel: string;
   isPending: boolean;
   error: Error | null;
   onSubmit: (values: Record<string, string>) => void;
   children: ReactNode;
-  footer: ReactNode;
 };
 
-export const AuthForm = ({
-  title,
+export const Form = ({
   submitLabel,
   isPending,
   error,
   onSubmit,
   children,
-  footer,
-}: AuthFormProps) => {
+}: FormProps) => {
   const { t } = useTranslation();
 
   return (
-    <main className="mx-auto max-w-sm px-4 py-16">
-      <title>{`${title} · Pfennigfuchser`}</title>
-      <Card>
-        <CardContent>
-          <h1 className="text-2xl font-bold">{title}</h1>
-          <form
-            className="mt-6 grid gap-5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const values = new FormData(event.currentTarget);
-              onSubmit(Object.fromEntries(values) as Record<string, string>);
-            }}
-          >
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{t(textFor(error))}</AlertDescription>
-              </Alert>
-            )}
-            {children}
-            <Button type="submit" size="lg" disabled={isPending}>
-              {submitLabel}
-            </Button>
-          </form>
-          <p className="mt-6">{footer}</p>
-        </CardContent>
-      </Card>
-    </main>
+    <form
+      className="grid gap-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const values = new FormData(event.currentTarget);
+        onSubmit(Object.fromEntries(values) as Record<string, string>);
+      }}
+    >
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(textFor(error))}</AlertDescription>
+        </Alert>
+      )}
+      {children}
+      <Button type="submit" disabled={isPending}>
+        {submitLabel}
+      </Button>
+    </form>
   );
 };
