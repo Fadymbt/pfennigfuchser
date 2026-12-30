@@ -1,16 +1,20 @@
-import { buttonVariants } from '@/components/ui/button';
+import { Navigate, Route, Routes } from 'react-router';
+import { RequireLogin, RequireLogout } from '@/auth/guards';
+import { LoginPage } from '@/auth/login-page';
+import { SignUpPage } from '@/auth/sign-up-page';
+import { HomePage } from '@/home-page';
+import { LandingPage } from '@/landing-page';
 
 export const App = () => (
-  <main className="mx-auto max-w-2xl p-8">
-    <h1 className="text-3xl font-bold">Pfennigfuchser</h1>
-    <p className="mt-2 text-lg">
-      Invoices for freelancers in Germany, down to the last cent.
-    </p>
-    <a
-      className={buttonVariants({ size: 'lg', className: 'mt-6' })}
-      href="https://github.com/Fadymbt/pfennigfuchser"
-    >
-      View the code on GitHub
-    </a>
-  </main>
+  <Routes>
+    <Route index element={<LandingPage />} />
+    <Route element={<RequireLogout />}>
+      <Route path="login" element={<LoginPage />} />
+      <Route path="sign-up" element={<SignUpPage />} />
+    </Route>
+    <Route element={<RequireLogin />}>
+      <Route path="app" element={<HomePage />} />
+    </Route>
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
 );
