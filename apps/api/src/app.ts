@@ -11,6 +11,8 @@ import { authRoutes } from './auth/routes.ts';
 import { businessRoutes } from './business/routes.ts';
 import type { Database } from './database.ts';
 import { healthRoutes } from './health/routes.ts';
+import { invitationRoutes } from './team/invitation-routes.ts';
+import { teamRoutes } from './team/routes.ts';
 
 // Builds the app without starting it, so tests can call it without a port.
 export const buildApp = async (
@@ -32,6 +34,11 @@ export const buildApp = async (
   await app.register(healthRoutes, { prefix: '/api' });
   await app.register(authRoutes, { prefix: '/api/auth', db });
   await app.register(businessRoutes, { prefix: '/api/businesses', db });
+  await app.register(teamRoutes, {
+    prefix: '/api/businesses/:businessId/team',
+    db,
+  });
+  await app.register(invitationRoutes, { prefix: '/api/invitations', db });
 
   return app;
 };
