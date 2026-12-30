@@ -1,5 +1,7 @@
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { useUser } from './user';
+
+const HOME = '/app';
 
 // These only decide which page to show. The API checks every request itself.
 const Guard = ({ allow, otherwise }: { allow: boolean; otherwise: string }) => {
@@ -21,6 +23,20 @@ const Guard = ({ allow, otherwise }: { allow: boolean; otherwise: string }) => {
   );
 };
 
-export const RequireLogin = () => <Guard allow otherwise="/login" />;
+// Remembers the page in the address, so a shared link still works after login.
+export const RequireLogin = () => {
+  const { pathname, search, hash } = useLocation();
+  const page = pathname + search + hash;
+  const login =
+    page === HOME ? '/login' : `/login?next=${encodeURIComponent(page)}`;
 
-export const RequireLogout = () => <Guard allow={false} otherwise="/app" />;
+  return <Guard allow otherwise={login} />;
+};
+
+export const RequireLogout = () => {
+  const [params] = useSearchParams();
+  const next = params.get('next') ?? HOME;
+
+  // Only pages of this app. A link like //evil.example must not work.
+  return <Guard allow={false} otherwise={/^\/\w/.test(next) ? next : HOME} />;
+};

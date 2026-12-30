@@ -1,20 +1,22 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { RequireLogin, RequireLogout } from '@/auth/guards';
 import { LoginPage } from '@/auth/login-page';
 import { SignUpPage } from '@/auth/sign-up-page';
 import { HomePage } from '@/home-page';
 import { LandingPage } from '@/landing-page';
+import { NotFoundPage } from '@/not-found-page';
 
 export const App = () => (
   <Routes>
-    <Route index element={<LandingPage />} />
     <Route element={<RequireLogout />}>
+      <Route index element={<LandingPage />} />
       <Route path="login" element={<LoginPage />} />
       <Route path="sign-up" element={<SignUpPage />} />
     </Route>
-    <Route element={<RequireLogin />}>
-      <Route path="app" element={<HomePage />} />
+    <Route path="app" element={<RequireLogin />}>
+      <Route index element={<HomePage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Route>
-    <Route path="*" element={<Navigate to="/" replace />} />
+    <Route path="*" element={<NotFoundPage />} />
   </Routes>
 );

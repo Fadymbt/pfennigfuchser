@@ -1,9 +1,10 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { AuthForm, Field } from './form';
 import { useSignUp } from './user';
 
 export const SignUpPage = () => {
   const signUp = useSignUp();
+  const { search } = useLocation(); // keeps the page to open after login
 
   return (
     <AuthForm
@@ -17,7 +18,7 @@ export const SignUpPage = () => {
       footer={
         <>
           Already have an account?{' '}
-          <Link className="underline" to="/login">
+          <Link className="underline" to={{ pathname: '/login', search }}>
             Log in
           </Link>
         </>
