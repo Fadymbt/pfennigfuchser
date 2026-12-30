@@ -30,11 +30,15 @@ const request = async (
 
 export const get = (path: string) => request(path);
 
-export const post = (path: string, body?: object) =>
+const send = (method: string) => (path: string, body?: object) =>
   request(path, {
-    method: 'POST',
+    method,
     ...(body && {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }),
   });
+
+export const post = send('POST');
+
+export const patch = send('PATCH');

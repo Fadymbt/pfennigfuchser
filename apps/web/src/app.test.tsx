@@ -4,12 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/app';
+import { setLanguage } from '@/i18n';
 
 const user = {
   id: '1',
   email: 'erika@example.com',
   name: 'Erika',
-  locale: 'de',
+  locale: 'en',
 };
 
 const json = (status: number, body: object) => Response.json(body, { status });
@@ -35,10 +36,14 @@ const logIn = async () => {
 
 describe('app', () => {
   beforeEach(() => {
+    setLanguage('en');
     answers.clear();
     answers.set('/api/auth/me', () => json(401, { code: 'NOT_LOGGED_IN' }));
-    vi.stubGlobal('fetch', (path: string) =>
-      Promise.resolve(answers.get(path)?.() ?? json(404, {})),
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((path: string) =>
+        Promise.resolve(answers.get(path)?.() ?? json(404, {})),
+      ),
     );
   });
 
@@ -124,6 +129,35 @@ describe('app', () => {
 
     expect(
       await screen.findByRole('heading', { name: 'Page not found' }),
+    ).toBeTruthy();
+  });
+
+  it('switches to German and saves the choice in the account', async () => {
+    answers.set('/api/auth/me', () => json(200, user));
+    open('/app');
+    await screen.findByRole('heading', { name: 'Welcome, Erika' });
+    answers.set('/api/auth/me', () => json(200, { ...user, locale: 'de' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Deutsch' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Willkommen, Erika' }),
+    ).toBeTruthy();
+    expect(document.documentElement.lang).toBe('de');
+    expect(fetch).toHaveBeenLastCalledWith(
+      '/api/auth/me',
+      expect.objectContaining({ method: 'PATCH', body: '{"locale":"de"}' }),
+    );
+  });
+
+  it('uses the language of the account after the login', async () => {
+    answers.set('/api/auth/login', () => json(200, { ...user, locale: 'de' }));
+    open('/login');
+
+    await logIn();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Willkommen, Erika' }),
     ).toBeTruthy();
   });
 });

@@ -1,39 +1,47 @@
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { AuthForm, Field } from './form';
 import { useSignUp } from './user';
 
 export const SignUpPage = () => {
+  const { t, i18n } = useTranslation();
   const signUp = useSignUp();
   const { search } = useLocation(); // keeps the page to open after login
 
   return (
     <AuthForm
-      title="Create your account"
-      submitLabel="Sign up"
+      title={t('auth.createAccount')}
+      submitLabel={t('auth.signUp')}
       isPending={signUp.isPending}
       error={signUp.error}
       onSubmit={({ name = '', email = '', password = '' }) => {
-        signUp.mutate({ name, email, password });
+        const locale = i18n.language === 'de' ? 'de' : 'en';
+        signUp.mutate({ name, email, password, locale });
       }}
       footer={
         <>
-          Already have an account?{' '}
+          {t('auth.hasAccount')}{' '}
           <Link className="underline" to={{ pathname: '/login', search }}>
-            Log in
+            {t('auth.login')}
           </Link>
         </>
       }
     >
       <Field
-        label="Your name"
+        label={t('auth.name')}
         name="name"
         autoComplete="name"
         maxLength={100}
       />
-      <Field label="Email" name="email" type="email" autoComplete="email" />
       <Field
-        label="Password"
-        hint="At least 12 characters"
+        label={t('auth.email')}
+        name="email"
+        type="email"
+        autoComplete="email"
+      />
+      <Field
+        label={t('auth.password')}
+        hint={t('auth.passwordHint')}
         name="password"
         type="password"
         autoComplete="new-password"
