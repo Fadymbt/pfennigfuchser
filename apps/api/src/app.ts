@@ -11,10 +11,10 @@ import type { Database } from './database.ts';
 import { healthRoutes } from './health/routes.ts';
 
 // Builds the app without starting it, so tests can call it without a port.
-export async function buildApp(
+export const buildApp = async (
   db: Database,
   options: FastifyServerOptions = {},
-) {
+) => {
   const app = Fastify(options);
 
   app.setValidatorCompiler(validatorCompiler);
@@ -30,4 +30,4 @@ export async function buildApp(
   await app.register(authRoutes, { prefix: '/api/auth', db });
 
   return app;
-}
+};

@@ -18,7 +18,7 @@ const derive = (password: string, salt: Buffer, cost: Cost) =>
 
 // The settings are stored with the hash, so we can raise them later without
 // breaking existing passwords.
-export async function hashPassword(password: string): Promise<string> {
+export const hashPassword = async (password: string): Promise<string> => {
   const salt = randomBytes(16);
   const hash = await derive(password, salt, current);
   const { memory, passes, parallelism } = current;
@@ -31,12 +31,12 @@ export async function hashPassword(password: string): Promise<string> {
     salt.toString('base64url'),
     hash.toString('base64url'),
   ].join('$');
-}
+};
 
-export async function verifyPassword(
+export const verifyPassword = async (
   password: string,
   stored: string,
-): Promise<boolean> {
+): Promise<boolean> => {
   const [, memory, passes, parallelism, salt = '', hash = ''] =
     stored.split('$');
 
@@ -48,4 +48,4 @@ export async function verifyPassword(
 
   // Takes the same time wherever the first difference is.
   return timingSafeEqual(actual, Buffer.from(hash, 'base64url'));
-}
+};

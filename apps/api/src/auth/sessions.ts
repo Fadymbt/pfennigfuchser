@@ -11,10 +11,10 @@ const hashToken = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 
 // Returns the token for the cookie. The database only ever sees its hash.
-export async function createSession(
+export const createSession = async (
   db: Database,
   userId: string,
-): Promise<string> {
+): Promise<string> => {
   const token = randomBytes(32).toString('base64url');
   const now = Date.now();
 
@@ -30,20 +30,20 @@ export async function createSession(
   });
 
   return token;
-}
+};
 
-export async function findSessionUser(db: Database, token: string) {
+export const findSessionUser = async (db: Database, token: string) => {
   const session = await db.session.findUnique({
     where: { tokenHash: hashToken(token), expiresAt: { gt: new Date() } },
     include: { user: true },
   });
 
   return session?.user;
-}
+};
 
-export async function deleteSession(
+export const deleteSession = async (
   db: Database,
   token: string,
-): Promise<void> {
+): Promise<void> => {
   await db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
-}
+};
