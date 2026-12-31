@@ -2,6 +2,11 @@ export const en = {
   common: {
     loading: 'Loading…',
     optional: 'optional',
+    edit: 'Edit',
+    close: 'Close',
+    cancel: 'Cancel',
+    copy: 'Copy',
+    copied: 'Copied',
     serverDown: 'The server cannot be reached. Please reload the page.',
   },
   landing: {
@@ -29,6 +34,14 @@ export const en = {
     system: 'Like the system',
   },
   errors: {
+    alreadyMember: 'This person is already in the team.',
+    departmentExists: 'There is already a department with this name.',
+    departmentMissing: 'Please choose at least one department.',
+    invitationInvalid:
+      'This invitation has expired or was already used. Please ask for a new one.',
+    lastDepartment: 'A business needs at least one active department.',
+    lastOwner:
+      'A business needs at least one owner. Make somebody else an owner first.',
     emailTaken: 'An account with this email already exists.',
     invalidCredentials: 'The email or the password is wrong.',
     invalidIban: 'This IBAN is not valid. Please check it for typing errors.',
@@ -71,6 +84,62 @@ export const en = {
     contactName: 'Name',
     contactPhone: 'Phone',
     contactPhoneHint: 'Needed for e-invoices in the XRechnung format.',
+  },
+  team: {
+    title: 'Team',
+    members: 'Members',
+    role: 'Role',
+    roles: {
+      owner: 'Owner',
+      approver: 'Approver',
+      editor: 'Editor',
+      viewer: 'Viewer',
+    },
+    roleOptions: {
+      owner: 'Owner: can do everything',
+      approver: 'Approver: checks and sends invoices',
+      editor: 'Editor: writes drafts',
+      viewer: 'Viewer: can only read',
+    },
+    editPerson: 'Edit {{name}}',
+    remove: 'Remove from the team',
+    removeQuestion:
+      '{{name}} will lose access at once. Remove this person from the team?',
+    leave: 'Leave this business',
+    leaveQuestion:
+      'You will lose access at once. Only an owner can invite you again. Leave this business?',
+    invite: 'Invite people',
+    inviteText:
+      'You get a link to send to the person. It works once and for 7 days.',
+    createLink: 'Create invitation link',
+    link: 'Link for {{email}}',
+    linkHint:
+      'Copy the link now, because it is shown only once. You can create a new one at any time.',
+    validUntil: 'valid until {{date}}',
+    expired: 'expired on {{date}}',
+    withdraw: 'Withdraw',
+    withdrawFor: 'Withdraw the invitation for {{email}}',
+    departments: 'Departments',
+    departmentsText:
+      'Members only see the invoices of their own departments. Owners see all of them.',
+    departmentName: 'Name',
+    newDepartment: 'New department',
+    addDepartment: 'Add department',
+    rename: 'Rename',
+    renameFor: 'Rename {{name}}',
+    archive: 'Archive',
+    archiveFor: 'Archive {{name}}',
+    archived: 'archived',
+    restore: 'Restore',
+    restoreFor: 'Restore {{name}}',
+  },
+  invitation: {
+    title: 'Invitation',
+    text: 'You are invited to join {{business}}. Your role: {{role}}.',
+    useEmail: 'Please use an account with the email {{email}}.',
+    otherEmail:
+      'This invitation is for {{email}}, but you are logged in as {{own}}. Please log out first.',
+    accept: 'Join the team',
   },
   notFound: {
     title: 'Page not found',

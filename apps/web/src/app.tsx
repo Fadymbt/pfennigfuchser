@@ -9,6 +9,8 @@ import { HomePage } from '@/home-page';
 import { AccountLanguage, AddLanguage, LanguageFromUrl } from '@/i18n/routes';
 import { LandingPage } from '@/landing-page';
 import { Layout } from '@/components/layout';
+import { InvitationPage } from '@/team/invitation-page';
+import { TeamPage } from '@/team/team-page';
 import { NotFoundPage } from '@/not-found-page';
 
 export const App = () => (
@@ -18,6 +20,7 @@ export const App = () => (
       <Route path="login" element={<AddLanguage />} />
       <Route path="sign-up" element={<AddLanguage />} />
       <Route path="app/*" element={<AddLanguage />} />
+      <Route path="invite/:token" element={<AddLanguage />} />
 
       <Route path=":language" element={<LanguageFromUrl />}>
         <Route element={<RequireLogout />}>
@@ -26,12 +29,15 @@ export const App = () => (
           <Route path="sign-up" element={<SignUpPage />} />
         </Route>
 
+        <Route path="invite/:token" element={<InvitationPage />} />
+
         <Route path="app" element={<RequireLogin />}>
           <Route element={<AccountLanguage />}>
             <Route index element={<HomePage />} />
             <Route path="new" element={<NewBusinessPage />} />
             <Route path=":businessId" element={<BusinessArea />}>
               <Route index element={<Navigate to="settings" replace />} />
+              <Route path="team" element={<TeamPage />} />
               <Route path="settings" element={<BusinessSettingsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>

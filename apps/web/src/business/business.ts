@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router';
-import { ApiError, get, post, put } from '@/lib/api';
+import { get, post, put, retryIfNoAnswer } from '@/lib/api';
+
+export const roles = ['owner', 'approver', 'editor', 'viewer'] as const;
+
+export type Role = (typeof roles)[number];
 
 export type BusinessDetails = {
   name: string;
@@ -21,17 +25,17 @@ export type BusinessDetails = {
 type Membership = {
   id: string;
   name: string;
-  role: 'owner' | 'approver' | 'editor' | 'viewer';
+  role: Role;
 };
 
 export type Business = BusinessDetails & Membership;
 
-const listKey = ['businesses'];
-const businessKey = (id: string) => [...listKey, id];
+export const businessesKey = ['businesses'];
+export const businessKey = (id: string) => [...businessesKey, id];
 
 export const useBusinesses = () =>
   useQuery({
-    queryKey: listKey,
+    queryKey: businessesKey,
     queryFn: async () => (await get('/businesses')) as Membership[],
   });
 
@@ -39,8 +43,7 @@ export const useBusiness = (id: string) =>
   useQuery({
     queryKey: businessKey(id),
     queryFn: async () => (await get(`/businesses/${id}`)) as Business,
-    // An answer such as "not found" stays the same, so asking again is useless.
-    retry: (count, error) => !(error instanceof ApiError) && count < 3,
+    retry: retryIfNoAnswer,
   });
 
 /** The business whose pages are open. BusinessArea has loaded it already. */
@@ -51,7 +54,10 @@ const useStoreBusiness = () => {
 
   return (business: Business) => {
     queryClient.setQueryData(businessKey(business.id), business);
-    return queryClient.invalidateQueries({ queryKey: listKey, exact: true });
+    return queryClient.invalidateQueries({
+      queryKey: businessesKey,
+      exact: true,
+    });
   };
 };
 

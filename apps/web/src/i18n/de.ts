@@ -4,6 +4,11 @@ export const de: Texts = {
   common: {
     loading: 'Wird geladen …',
     optional: 'optional',
+    edit: 'Bearbeiten',
+    close: 'Schließen',
+    cancel: 'Abbrechen',
+    copy: 'Kopieren',
+    copied: 'Kopiert',
     serverDown:
       'Der Server ist nicht erreichbar. Bitte laden Sie die Seite neu.',
   },
@@ -32,6 +37,14 @@ export const de: Texts = {
     system: 'Wie das System',
   },
   errors: {
+    alreadyMember: 'Diese Person gehört bereits zum Team.',
+    departmentExists: 'Es gibt bereits eine Abteilung mit diesem Namen.',
+    departmentMissing: 'Bitte wählen Sie mindestens eine Abteilung.',
+    invitationInvalid:
+      'Diese Einladung ist abgelaufen oder wurde schon benutzt. Bitte lassen Sie sich eine neue schicken.',
+    lastDepartment: 'Ein Unternehmen braucht mindestens eine aktive Abteilung.',
+    lastOwner:
+      'Ein Unternehmen braucht mindestens einen Inhaber. Geben Sie zuerst einer anderen Person diese Rolle.',
     emailTaken: 'Mit dieser E-Mail gibt es bereits ein Konto.',
     invalidCredentials: 'Die E-Mail oder das Passwort ist falsch.',
     invalidIban:
@@ -75,6 +88,62 @@ export const de: Texts = {
     contactName: 'Name',
     contactPhone: 'Telefon',
     contactPhoneHint: 'Nötig für E-Rechnungen im Format XRechnung.',
+  },
+  team: {
+    title: 'Team',
+    members: 'Mitglieder',
+    role: 'Rolle',
+    roles: {
+      owner: 'Inhaber',
+      approver: 'Freigabe',
+      editor: 'Bearbeitung',
+      viewer: 'Nur Lesen',
+    },
+    roleOptions: {
+      owner: 'Inhaber: darf alles',
+      approver: 'Freigabe: prüft und versendet Rechnungen',
+      editor: 'Bearbeitung: schreibt Entwürfe',
+      viewer: 'Nur Lesen: darf nichts ändern',
+    },
+    editPerson: '{{name}} bearbeiten',
+    remove: 'Aus dem Team entfernen',
+    removeQuestion:
+      '{{name}} verliert sofort den Zugriff. Diese Person aus dem Team entfernen?',
+    leave: 'Unternehmen verlassen',
+    leaveQuestion:
+      'Sie verlieren sofort den Zugriff. Nur ein Inhaber kann Sie wieder einladen. Unternehmen verlassen?',
+    invite: 'Personen einladen',
+    inviteText:
+      'Sie erhalten einen Link, den Sie der Person schicken. Er gilt einmal und 7 Tage lang.',
+    createLink: 'Einladungslink erstellen',
+    link: 'Link für {{email}}',
+    linkHint:
+      'Kopieren Sie den Link jetzt, er wird nur einmal angezeigt. Sie können jederzeit einen neuen erstellen.',
+    validUntil: 'gültig bis {{date}}',
+    expired: 'abgelaufen am {{date}}',
+    withdraw: 'Zurückziehen',
+    withdrawFor: 'Einladung für {{email}} zurückziehen',
+    departments: 'Abteilungen',
+    departmentsText:
+      'Mitglieder sehen nur die Rechnungen ihrer eigenen Abteilungen. Inhaber sehen alle.',
+    departmentName: 'Name',
+    newDepartment: 'Neue Abteilung',
+    addDepartment: 'Abteilung hinzufügen',
+    rename: 'Umbenennen',
+    renameFor: '{{name}} umbenennen',
+    archive: 'Archivieren',
+    archiveFor: '{{name}} archivieren',
+    archived: 'archiviert',
+    restore: 'Wiederherstellen',
+    restoreFor: '{{name}} wiederherstellen',
+  },
+  invitation: {
+    title: 'Einladung',
+    text: 'Sie sind eingeladen, dem Team von {{business}} beizutreten. Ihre Rolle: {{role}}.',
+    useEmail: 'Bitte verwenden Sie ein Konto mit der E-Mail {{email}}.',
+    otherEmail:
+      'Diese Einladung ist für {{email}}, aber Sie sind als {{own}} angemeldet. Bitte melden Sie sich zuerst ab.',
+    accept: 'Dem Team beitreten',
   },
   notFound: {
     title: 'Seite nicht gefunden',
