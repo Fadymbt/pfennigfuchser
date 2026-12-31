@@ -57,13 +57,13 @@ export const de: Texts = {
   home: {
     title: 'Start',
     welcome: 'Willkommen, {{name}}',
-    next: 'Legen Sie zuerst Ihr Unternehmen an. Die Angaben stehen später auf Ihren Rechnungen.',
+    next: 'Legen Sie zuerst Ihr eigenes Unternehmen an. Es ist der Absender Ihrer Rechnungen.',
     choose: 'Welches Unternehmen möchten Sie öffnen?',
   },
   business: {
-    add: 'Unternehmen anlegen',
+    add: 'Eigenes Unternehmen anlegen',
     addText:
-      'Diese Angaben stehen später auf Ihren Rechnungen. Sie können sie jederzeit ändern.',
+      'Dieses Unternehmen verschickt die Rechnungen, es ist kein Kunde. Sie können die Angaben jederzeit ändern.',
     create: 'Unternehmen anlegen',
     details: 'Unternehmensdaten',
     save: 'Änderungen speichern',

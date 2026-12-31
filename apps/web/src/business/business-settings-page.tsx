@@ -14,7 +14,6 @@ export const BusinessSettingsPage = () => {
     <Page title={t('business.details')}>
       {!isOwner && <p>{t('business.ownerOnly')}</p>}
       <BusinessForm
-        key={business.id}
         values={business}
         readOnly={!isOwner}
         submitLabel={t('business.save')}

@@ -6,6 +6,7 @@ import { SideMenu, SideMenuLink } from '@/components/side-menu';
 import { ApiError } from '@/lib/api';
 import { NotFoundPage } from '@/not-found-page';
 import { useBusiness } from './business';
+import { BusinessSwitcher } from './business-switcher';
 
 // The frame around all pages of one business.
 export const BusinessArea = () => {
@@ -26,6 +27,7 @@ export const BusinessArea = () => {
   return (
     <SideMenu
       title={business.name}
+      titleMenu={<BusinessSwitcher currentId={business.id} />}
       links={
         <>
           {business.role === 'owner' && (
@@ -39,7 +41,8 @@ export const BusinessArea = () => {
         </>
       }
     >
-      <Outlet context={business} />
+      {/* The key keeps the input for one business out of the next one. */}
+      <Outlet key={business.id} context={business} />
     </SideMenu>
   );
 };

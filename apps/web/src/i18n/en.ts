@@ -53,13 +53,13 @@ export const en = {
   home: {
     title: 'Home',
     welcome: 'Welcome, {{name}}',
-    next: 'Add your business to get started. Its details will be on your invoices.',
+    next: 'Add your own business to get started. It is the sender of your invoices.',
     choose: 'Which business do you want to open?',
   },
   business: {
-    add: 'Add a business',
+    add: 'Add your own business',
     addText:
-      'These details will be on your invoices. You can change them later.',
+      'This is the business that sends the invoices, not a client. You can change these details later.',
     create: 'Create business',
     details: 'Business details',
     save: 'Save changes',
