@@ -91,7 +91,7 @@ describe('business pages', () => {
     open('/en/app');
 
     await userEvent.click(
-      await screen.findByRole('link', { name: 'Add a business' }),
+      await screen.findByRole('link', { name: 'Add your own business' }),
     );
     await type('Business name', details.name);
     await type('Street and number', details.street);
@@ -127,6 +127,25 @@ describe('business pages', () => {
 
     await type('City', 'Bremen');
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('leads from the open business to a new one', async () => {
+    business = { ...details, id: 'b1', role: 'owner' };
+    open('/en/app/b1/settings');
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: details.name }),
+    );
+    const current = await screen.findByRole('menuitem', { name: details.name });
+    expect(current.getAttribute('href')).toBe('/en/app/b1');
+    expect(current.getAttribute('aria-current')).toBe('true');
+    await userEvent.click(
+      screen.getByRole('menuitem', { name: 'Add your own business' }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Add your own business' }),
+    ).toBeTruthy();
   });
 
   it('explains what is wrong', async () => {
