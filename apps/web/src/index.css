@@ -135,6 +135,12 @@
   h1 {
     @apply text-2xl font-semibold tracking-tight;
   }
+  h2 {
+    @apply text-base font-semibold;
+  }
+  h3 {
+    @apply font-medium;
+  }
   a {
     @apply text-primary underline underline-offset-4;
   }

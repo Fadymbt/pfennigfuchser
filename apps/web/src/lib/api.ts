@@ -44,3 +44,9 @@ export const post = send('POST');
 export const put = send('PUT');
 
 export const patch = send('PATCH');
+
+export const del = send('DELETE');
+
+// An answer such as "not found" stays the same, so asking again is useless.
+export const retryIfNoAnswer = (count: number, error: Error) =>
+  !(error instanceof ApiError) && count < 3;

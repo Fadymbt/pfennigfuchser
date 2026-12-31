@@ -7,7 +7,9 @@ import { useSignUp } from './user';
 export const SignUpPage = () => {
   const { t, i18n } = useTranslation();
   const signUp = useSignUp();
-  const { search } = useLocation(); // keeps the page to open after login
+  const location = useLocation();
+  const { search } = location; // keeps the page to open after login
+  const invited = location.state as { email: string } | null; // set by an invitation
 
   return (
     <Page card title={t('auth.createAccount')}>
@@ -31,6 +33,7 @@ export const SignUpPage = () => {
           name="email"
           type="email"
           autoComplete="email"
+          defaultValue={invited?.email}
         />
         <Field
           label={t('auth.password')}

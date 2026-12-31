@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Page } from '@/components/page';
+import { LeaveButton } from '@/team/leave-button';
 import { useCurrentBusiness, useSaveBusiness } from './business';
 import { BusinessForm } from './business-form';
 
@@ -27,6 +28,7 @@ export const BusinessSettingsPage = () => {
           save.mutate(details);
         }}
       />
+      {!isOwner && <LeaveButton businessId={business.id} />}
     </Page>
   );
 };

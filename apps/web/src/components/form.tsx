@@ -7,9 +7,15 @@ import { Label } from './ui/label';
 import { ApiError } from '@/lib/api';
 
 const errorTexts = {
+  ALREADY_MEMBER: 'errors.alreadyMember',
+  DEPARTMENT_EXISTS: 'errors.departmentExists',
+  DEPARTMENT_MISSING: 'errors.departmentMissing',
   EMAIL_TAKEN: 'errors.emailTaken',
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
   INVALID_IBAN: 'errors.invalidIban',
+  INVITATION_INVALID: 'errors.invitationInvalid',
+  LAST_DEPARTMENT: 'errors.lastDepartment',
+  LAST_OWNER: 'errors.lastOwner',
   TAX_ID_MISSING: 'errors.taxIdMissing',
 } as const;
 
@@ -20,6 +26,18 @@ const textFor = (error: Error) => {
   if (!(error instanceof ApiError)) return 'errors.serverDown';
   if (error.status === 429) return 'errors.tooManyTries';
   return isKnown(error.code) ? errorTexts[error.code] : 'errors.unknown';
+};
+
+export const ErrorMessage = ({ error }: { error: Error | null }) => {
+  const { t } = useTranslation();
+
+  return (
+    error && (
+      <Alert variant="destructive">
+        <AlertDescription>{t(textFor(error))}</AlertDescription>
+      </Alert>
+    )
+  );
 };
 
 type FieldProps = ComponentProps<typeof Input> & {
@@ -39,7 +57,7 @@ export const Field = ({
 
   return (
     <div className="grid content-start gap-2">
-      <Label htmlFor={id}>
+      <Label htmlFor={id} className="wrap-anywhere">
         {required ? label : `${label} (${t('common.optional')})`}
       </Label>
       <Input
@@ -85,6 +103,76 @@ export const CheckField = ({ label, hint, ...input }: CheckFieldProps) => {
   );
 };
 
+type Option<Value extends string> = { value: Value; label: string };
+
+type SelectFieldProps<Value extends string> = {
+  label: string;
+  name: string;
+  value: Value;
+  options: Option<Value>[];
+  onValueChange: (value: Value) => void;
+};
+
+export const SelectField = <Value extends string>({
+  label,
+  options,
+  onValueChange,
+  ...select
+}: SelectFieldProps<Value>) => {
+  const id = useId();
+
+  return (
+    <div className="grid content-start gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <select
+        id={id}
+        className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        onChange={(event) => {
+          onValueChange(event.target.value as Value);
+        }}
+        {...select}
+      >
+        {options.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+};
+
+type CheckGroupProps = {
+  title: string;
+  name: string;
+  options: Option<string>[];
+  defaultValues: string[];
+};
+
+/** Several checkboxes for one question. */
+export const CheckGroup = ({
+  title,
+  name,
+  options,
+  defaultValues,
+}: CheckGroupProps) => (
+  <fieldset className="grid gap-1">
+    <legend className="mb-1 text-sm font-medium">{title}</legend>
+    {options.map(({ value, label }) => (
+      <Label key={value} className="min-h-9 gap-3 leading-snug font-normal">
+        <input
+          type="checkbox"
+          name={name}
+          value={value}
+          defaultChecked={defaultValues.includes(value)}
+          className="size-5 accent-primary"
+        />
+        {label}
+      </Label>
+    ))}
+  </fieldset>
+);
+
 type FieldGroupProps = { title: string; hint?: string; children: ReactNode };
 
 /** A titled part of a long form, with two columns if there is room. */
@@ -110,7 +198,8 @@ type FormProps = {
   success?: string;
   readOnly?: boolean;
   onChange?: () => void;
-  onSubmit: (values: Record<string, string>) => void;
+  // The form itself is only needed for fields with several values.
+  onSubmit: (values: Record<string, string>, form: FormData) => void;
   children: ReactNode;
 };
 
@@ -123,37 +212,29 @@ export const Form = ({
   onChange,
   onSubmit,
   children,
-}: FormProps) => {
-  const { t } = useTranslation();
-
-  return (
-    <form
-      className="grid gap-5"
-      onChange={onChange}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const values = new FormData(event.currentTarget);
-        onSubmit(Object.fromEntries(values) as Record<string, string>);
-      }}
-    >
-      <fieldset disabled={readOnly} className="contents">
-        {children}
-      </fieldset>
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(textFor(error))}</AlertDescription>
-        </Alert>
-      )}
-      {success && (
-        <Alert role="status">
-          <AlertDescription>{success}</AlertDescription>
-        </Alert>
-      )}
-      {!readOnly && (
-        <Button type="submit" disabled={isPending}>
-          {submitLabel}
-        </Button>
-      )}
-    </form>
-  );
-};
+}: FormProps) => (
+  <form
+    className="grid gap-5"
+    onChange={onChange}
+    onSubmit={(event) => {
+      event.preventDefault();
+      const values = new FormData(event.currentTarget);
+      onSubmit(Object.fromEntries(values) as Record<string, string>, values);
+    }}
+  >
+    <fieldset disabled={readOnly} className="contents">
+      {children}
+    </fieldset>
+    <ErrorMessage error={error} />
+    {success && (
+      <Alert role="status">
+        <AlertDescription>{success}</AlertDescription>
+      </Alert>
+    )}
+    {!readOnly && (
+      <Button type="submit" disabled={isPending}>
+        {submitLabel}
+      </Button>
+    )}
+  </form>
+);
