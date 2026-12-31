@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { useNavigate, useOutletContext } from 'react-router';
 import { businessKey, businessesKey, type Role } from '@/business/business';
 import { del, get, post, put, retryIfNoAnswer } from '@/lib/api';
 
@@ -20,6 +20,15 @@ type Team = {
   invitations: Invitation[];
   departments: Department[];
 };
+
+export type CurrentTeam = Team & { businessId: string };
+
+/** The team whose pages are open. TeamArea has loaded it already. */
+export const useCurrentTeam = () => useOutletContext<CurrentTeam>();
+
+/** Owners see every department without being a member of it. */
+export const canSee = ({ role, departmentIds }: Access, departmentId: string) =>
+  role === 'owner' || departmentIds.includes(departmentId);
 
 const teamPath = (businessId: string) => `/businesses/${businessId}/team`;
 

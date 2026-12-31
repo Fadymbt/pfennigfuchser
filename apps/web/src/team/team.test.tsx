@@ -140,9 +140,32 @@ describe('team page', () => {
     );
   });
 
+  it('leads from a department to its members', async () => {
+    departments.push({ id: 'd2', name: 'Sales', isArchived: false });
+    open('/en/app/b1/departments');
+
+    expect(
+      await screen.findByRole('link', { name: '2 members in General' }),
+    ).toBeTruthy();
+    await userEvent.click(
+      screen.getByRole('link', { name: '1 member in Sales' }),
+    );
+
+    // Max is not in Sales, but owners belong to every department.
+    const filter = await screen.findByLabelText<HTMLSelectElement>(
+      'Show the members of',
+    );
+    expect(filter.value).toBe('d2');
+    expect(screen.queryByRole('button', { name: 'Edit Max' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Edit Erika' })).toBeTruthy();
+
+    await userEvent.selectOptions(filter, 'All departments');
+    expect(screen.getByRole('button', { name: 'Edit Max' })).toBeTruthy();
+  });
+
   it('explains why the last department must stay', async () => {
     failure = 'LAST_DEPARTMENT';
-    open('/en/app/b1/team');
+    open('/en/app/b1/departments');
 
     await click('Archive General');
 

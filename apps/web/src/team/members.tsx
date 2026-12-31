@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { useUser } from '@/auth/user';
 import { ConfirmButton } from '@/components/confirm-button';
-import { ErrorMessage, Form } from '@/components/form';
+import { ErrorMessage, Form, SelectField } from '@/components/form';
 import { Actions } from '@/components/page';
 import { Panel, Row } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { AccessFields, readAccess } from './access-fields';
 import { LeaveButton } from './leave-button';
 import {
+  canSee,
   type Department,
   type Member,
   useChangeMember,
@@ -35,7 +37,11 @@ const MemberRow = ({ businessId, member, departments }: MemberRowProps) => {
   );
   const details = [
     t(`team.roles.${member.role}`),
-    ...(departments.length > 1 ? own.map(({ name }) => name) : []),
+    ...(departments.length > 1
+      ? member.role === 'owner'
+        ? [t('team.everyDepartment')]
+        : own.map(({ name }) => name)
+      : []),
   ];
 
   return (
@@ -100,13 +106,46 @@ type MembersProps = {
   departments: Department[];
 };
 
-export const Members = ({ members, ...props }: MembersProps) => {
+export const Members = ({ businessId, members, departments }: MembersProps) => {
   const { t } = useTranslation();
+  // The filter is in the address, so that a filtered list can be shared.
+  const [search, setSearch] = useSearchParams();
+  const filter = departments.find(({ id }) => id === search.get('department'));
+  const shown = filter
+    ? members.filter((member) => canSee(member, filter.id))
+    : members;
 
   return (
     <Panel title={t('team.members')}>
-      {members.map((member) => (
-        <MemberRow key={member.userId} member={member} {...props} />
+      {departments.length > 1 && (
+        <SelectField
+          label={t('team.filter')}
+          name="department"
+          value={filter?.id ?? ''}
+          options={[
+            { value: '', label: t('team.allDepartments') },
+            ...departments.map(({ id, name, isArchived }) => ({
+              value: id,
+              label: isArchived ? `${name} (${t('team.archived')})` : name,
+            })),
+          ]}
+          onValueChange={(department) => {
+            setSearch(department ? { department } : {}, { replace: true });
+          }}
+        />
+      )}
+      {filter && (
+        <p role="status">
+          {t('team.shown', { shown: shown.length, all: members.length })}
+        </p>
+      )}
+      {shown.map((member) => (
+        <MemberRow
+          key={member.userId}
+          businessId={businessId}
+          member={member}
+          departments={departments}
+        />
       ))}
     </Panel>
   );

@@ -10,6 +10,8 @@ import { AccountLanguage, AddLanguage, LanguageFromUrl } from '@/i18n/routes';
 import { LandingPage } from '@/landing-page';
 import { Layout } from '@/components/layout';
 import { InvitationPage } from '@/team/invitation-page';
+import { DepartmentsPage } from '@/team/departments-page';
+import { TeamArea } from '@/team/team-area';
 import { TeamPage } from '@/team/team-page';
 import { NotFoundPage } from '@/not-found-page';
 
@@ -37,7 +39,10 @@ export const App = () => (
             <Route path="new" element={<NewBusinessPage />} />
             <Route path=":businessId" element={<BusinessArea />}>
               <Route index element={<Navigate to="settings" replace />} />
-              <Route path="team" element={<TeamPage />} />
+              <Route element={<TeamArea />}>
+                <Route path="team" element={<TeamPage />} />
+                <Route path="departments" element={<DepartmentsPage />} />
+              </Route>
               <Route path="settings" element={<BusinessSettingsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
