@@ -1,23 +1,48 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { ErrorMessage, Field, Form } from '@/components/form';
-import { Actions } from '@/components/page';
+import { Actions, Page } from '@/components/page';
 import { Panel, Row } from '@/components/panel';
 import { Button } from '@/components/ui/button';
-import { type Department, useAddDepartment, useChangeDepartment } from './team';
+import {
+  canSee,
+  type Department,
+  useAddDepartment,
+  useChangeDepartment,
+  useCurrentTeam,
+} from './team';
 
-type DepartmentRowProps = { businessId: string; department: Department };
+type DepartmentRowProps = {
+  businessId: string;
+  department: Department;
+  memberCount: number;
+};
 
-const DepartmentRow = ({ businessId, department }: DepartmentRowProps) => {
+const DepartmentRow = ({
+  businessId,
+  department,
+  memberCount: count,
+}: DepartmentRowProps) => {
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const change = useChangeDepartment(businessId);
-  const { name, isArchived } = department;
+  const { id, name, isArchived } = department;
 
   return (
     <Row
       title={name}
-      text={isArchived ? t('team.archived') : undefined}
+      text={
+        <>
+          <Link
+            to={{ pathname: '../team', search: `?department=${id}` }}
+            aria-label={t('team.countIn', { count, name })}
+          >
+            {t('team.count', { count })}
+          </Link>
+          {isArchived && ` · ${t('team.archived')}`}
+        </>
+      }
       actions={
         <Actions>
           <Button
@@ -75,33 +100,37 @@ const DepartmentRow = ({ businessId, department }: DepartmentRowProps) => {
   );
 };
 
-type DepartmentsProps = { businessId: string; departments: Department[] };
-
-export const Departments = ({ businessId, departments }: DepartmentsProps) => {
+export const DepartmentsPage = () => {
   const { t } = useTranslation();
+  const { businessId, departments, members } = useCurrentTeam();
   const add = useAddDepartment(businessId);
 
   return (
-    <Panel title={t('team.departments')} text={t('team.departmentsText')}>
-      {departments.map((department) => (
-        <DepartmentRow
-          key={department.id}
-          businessId={businessId}
-          department={department}
-        />
-      ))}
-      <Form
-        // A new key empties the form after each new department.
-        key={departments.length}
-        submitLabel={t('team.addDepartment')}
-        isPending={add.isPending}
-        error={add.error}
-        onSubmit={({ name = '' }) => {
-          add.mutate(name);
-        }}
-      >
-        <Field label={t('team.newDepartment')} name="name" maxLength={100} />
-      </Form>
-    </Panel>
+    <Page title={t('team.departments')}>
+      <Panel title={t('team.allDepartments')} text={t('team.departmentsText')}>
+        {departments.map((department) => (
+          <DepartmentRow
+            key={department.id}
+            businessId={businessId}
+            department={department}
+            memberCount={
+              members.filter((member) => canSee(member, department.id)).length
+            }
+          />
+        ))}
+        <Form
+          // A new key empties the form after each new department.
+          key={departments.length}
+          submitLabel={t('team.addDepartment')}
+          isPending={add.isPending}
+          error={add.error}
+          onSubmit={({ name = '' }) => {
+            add.mutate(name);
+          }}
+        >
+          <Field label={t('team.newDepartment')} name="name" maxLength={100} />
+        </Form>
+      </Panel>
+    </Page>
   );
 };

@@ -15,7 +15,7 @@ export const Panel = ({ title, text, children }: PanelProps) => (
 
 type RowProps = {
   title: string;
-  text?: string;
+  text?: ReactNode;
   actions: ReactNode;
   children?: ReactNode;
 };

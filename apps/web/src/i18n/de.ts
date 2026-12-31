@@ -124,6 +124,15 @@ export const de: Texts = {
     withdraw: 'Zurückziehen',
     withdrawFor: 'Einladung für {{email}} zurückziehen',
     departments: 'Abteilungen',
+    allDepartments: 'Alle Abteilungen',
+    everyDepartment: 'alle Abteilungen',
+    filter: 'Mitglieder anzeigen von',
+    shown:
+      '{{shown}} von {{all}} Mitgliedern. Inhaber gehören zu jeder Abteilung.',
+    count_one: '{{count}} Mitglied',
+    count_other: '{{count}} Mitglieder',
+    countIn_one: '{{count}} Mitglied in {{name}}',
+    countIn_other: '{{count}} Mitglieder in {{name}}',
     departmentsText:
       'Mitglieder sehen nur die Rechnungen ihrer eigenen Abteilungen. Inhaber sehen alle.',
     departmentName: 'Name',
