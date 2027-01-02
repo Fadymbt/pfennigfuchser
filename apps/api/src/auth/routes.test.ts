@@ -44,6 +44,7 @@ describe('accounts', () => {
       email: account.email,
       name: account.name,
       locale: 'de',
+      isOperator: false,
     });
   });
 

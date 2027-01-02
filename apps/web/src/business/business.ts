@@ -28,7 +28,7 @@ type Membership = {
   role: Role;
 };
 
-export type Business = BusinessDetails & Membership;
+export type Business = BusinessDetails & Membership & { isSuspended: boolean };
 
 export const businessesKey = ['businesses'];
 export const businessKey = (id: string) => [...businessesKey, id];

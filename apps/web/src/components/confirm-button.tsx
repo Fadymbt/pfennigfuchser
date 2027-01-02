@@ -5,6 +5,7 @@ import { Button } from './ui/button';
 
 type ConfirmButtonProps = {
   label: string;
+  description?: string; // names the entry of a list for screen readers
   question: string;
   isPending: boolean;
   onConfirm: () => void;
@@ -13,6 +14,7 @@ type ConfirmButtonProps = {
 /** Asks once more before it does something that is hard to undo. */
 export const ConfirmButton = ({
   label,
+  description,
   question,
   isPending,
   onConfirm,
@@ -25,6 +27,7 @@ export const ConfirmButton = ({
       <Actions>
         <Button
           variant="destructive"
+          aria-label={description}
           onClick={() => {
             setIsAsking(true);
           }}

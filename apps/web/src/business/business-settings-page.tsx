@@ -15,7 +15,7 @@ export const BusinessSettingsPage = () => {
       {!isOwner && <p>{t('business.ownerOnly')}</p>}
       <BusinessForm
         values={business}
-        readOnly={!isOwner}
+        readOnly={!isOwner || business.isSuspended}
         submitLabel={t('business.save')}
         isPending={save.isPending}
         error={save.error}

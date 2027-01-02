@@ -41,7 +41,7 @@ const answer = (path: string, options?: RequestInit) => {
     const body = JSON.parse(options.body as string) as typeof details;
     saved(options.method, body);
     if (saveError) return Response.json({ code: saveError }, { status: 400 });
-    business = { ...body, id: 'b1', role: 'owner' };
+    business = { ...body, id: 'b1', role: 'owner', isSuspended: false };
     return Response.json(business);
   }
 
@@ -111,7 +111,7 @@ describe('business pages', () => {
   });
 
   it('opens the only business at once and saves changes', async () => {
-    business = { ...details, id: 'b1', role: 'owner' };
+    business = { ...details, id: 'b1', role: 'owner', isSuspended: false };
     open('/en/app');
 
     await type('City', 'Hamburg');
@@ -130,7 +130,7 @@ describe('business pages', () => {
   });
 
   it('leads from the open business to a new one', async () => {
-    business = { ...details, id: 'b1', role: 'owner' };
+    business = { ...details, id: 'b1', role: 'owner', isSuspended: false };
     open('/en/app/b1/settings');
 
     await userEvent.click(
@@ -149,7 +149,7 @@ describe('business pages', () => {
   });
 
   it('explains what is wrong', async () => {
-    business = { ...details, id: 'b1', role: 'owner' };
+    business = { ...details, id: 'b1', role: 'owner', isSuspended: false };
     saveError = 'INVALID_IBAN';
     open('/en/app/b1/settings');
 
@@ -162,12 +162,20 @@ describe('business pages', () => {
   });
 
   it('lets other roles read the details, but not change them', async () => {
-    business = { ...details, id: 'b1', role: 'viewer' };
+    business = { ...details, id: 'b1', role: 'viewer', isSuspended: false };
     open('/en/app/b1/settings');
 
     const city = await screen.findByLabelText('City');
 
     expect(city.matches(':disabled')).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
+  });
+
+  it('can only be read while it is suspended', async () => {
+    business = { ...details, id: 'b1', role: 'owner', isSuspended: true };
+    open('/en/app/b1/settings');
+
+    expect(await screen.findByText(/^This business is suspended/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
   });
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { useLogout, useSaveLanguage, useUser } from '@/auth/user';
+import { MenuLink } from '@/components/menu-link';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -99,6 +100,11 @@ export const SettingsMenu = () => {
         {user && (
           <>
             <DropdownMenuSeparator />
+            {user.isOperator && (
+              <MenuLink to={`/${i18n.language}/manage`}>
+                {t('manage.title')}
+              </MenuLink>
+            )}
             <DropdownMenuItem
               onClick={() => {
                 logOut();

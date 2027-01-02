@@ -13,6 +13,7 @@ import { InvitationPage } from '@/team/invitation-page';
 import { DepartmentsPage } from '@/team/departments-page';
 import { TeamArea } from '@/team/team-area';
 import { TeamPage } from '@/team/team-page';
+import { ManagePage } from '@/manage/manage-page';
 import { NotFoundPage } from '@/not-found-page';
 
 export const App = () => (
@@ -23,6 +24,7 @@ export const App = () => (
       <Route path="sign-up" element={<AddLanguage />} />
       <Route path="app/*" element={<AddLanguage />} />
       <Route path="invite/:token" element={<AddLanguage />} />
+      <Route path="manage" element={<AddLanguage />} />
 
       <Route path=":language" element={<LanguageFromUrl />}>
         <Route element={<RequireLogout />}>
@@ -47,6 +49,12 @@ export const App = () => (
               <Route path="*" element={<NotFoundPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+
+        <Route path="manage" element={<RequireLogin />}>
+          <Route element={<AccountLanguage />}>
+            <Route index element={<ManagePage />} />
           </Route>
         </Route>
 

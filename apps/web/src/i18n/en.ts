@@ -35,6 +35,8 @@ export const en = {
   },
   errors: {
     alreadyMember: 'This person is already in the team.',
+    businessSuspended:
+      'This business is suspended. You can read everything, but not change it.',
     departmentExists: 'There is already a department with this name.',
     departmentMissing: 'Please choose at least one department.',
     invitationInvalid:
@@ -64,6 +66,8 @@ export const en = {
     details: 'Business details',
     save: 'Save changes',
     saved: 'Your changes are saved.',
+    suspended:
+      'This business is suspended. You can still read everything, but not change it.',
     ownerOnly: 'Only the owner can change these details.',
     example: 'For example {{value}}',
     address: 'Name and address',
@@ -140,6 +144,32 @@ export const en = {
     archived: 'archived',
     restore: 'Restore',
     restoreFor: 'Restore {{name}}',
+  },
+  manage: {
+    title: 'Administration',
+    totals:
+      'Businesses: {{businesses}}, suspended: {{suspended}}, user accounts: {{users}}',
+    privacy:
+      'For data protection, you only see what you need to run the app. Clients, invoices and bank details stay private.',
+    businesses: 'Businesses',
+    searchLabel: 'Name of the business or email of an owner',
+    search: 'Search',
+    found_one: '{{count}} business found',
+    found_other: '{{count}} businesses found',
+    owner: 'Owner: {{owners}}',
+    signedUp: 'Signed up on {{date}}',
+    users_one: '{{count}} user',
+    users_other: '{{count}} users',
+    suspended: 'suspended',
+    suspend: 'Suspend',
+    suspendFor: 'Suspend {{name}}',
+    suspendQuestion:
+      'The users of {{name}} will be able to read their data, but not to change it. Suspend this business?',
+    restore: 'Lift suspension',
+    restoreFor: 'Lift suspension of {{name}}',
+    page: 'Page {{page}} of {{pageCount}}',
+    previous: 'Previous',
+    next: 'Next',
   },
   invitation: {
     title: 'Invitation',

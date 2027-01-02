@@ -1,7 +1,7 @@
 import { Building2Icon, NetworkIcon, UsersIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useParams } from 'react-router';
-import { PageMessage } from '@/components/page';
+import { Notice, PageMessage } from '@/components/page';
 import { SideMenu, SideMenuLink } from '@/components/side-menu';
 import { ApiError } from '@/lib/api';
 import { NotFoundPage } from '@/not-found-page';
@@ -46,6 +46,7 @@ export const BusinessArea = () => {
         </>
       }
     >
+      {business.isSuspended && <Notice>{t('business.suspended')}</Notice>}
       {/* The key keeps the input for one business out of the next one. */}
       <Outlet key={business.id} context={business} />
     </SideMenu>
