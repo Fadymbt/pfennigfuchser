@@ -24,6 +24,7 @@ model User {
   sessions     Session[]
   memberships  Membership[]
   invoices     Invoice[]
+  events       InvoiceEvent[]
 
   @@map("users")
 }
@@ -71,6 +72,7 @@ model Business {
   clients         Client[]
   products        Product[]
   invoices        Invoice[]
+  numberSequences NumberSequence[]
 
   @@map("businesses")
 }
@@ -190,15 +192,23 @@ enum InvoiceStatus {
   cancelled
 }
 
+enum InvoiceType {
+  invoice
+  cancellation
+}
+
 // businessId is part of both foreign keys, so the database itself makes sure
 // that the department and the client belong to the same business.
 model Invoice {
   id              String        @id @default(uuid(7)) @db.Uuid
+  type            InvoiceType   @default(invoice)
   status          InvoiceStatus @default(draft)
   serviceStart    DateTime      @map("service_start") @db.Date
   serviceEnd      DateTime?     @map("service_end") @db.Date
   paymentTermDays Int           @map("payment_term_days")
   note            String?
+  // Grows with every change, so nobody sends something they have not seen.
+  version         Int           @default(1)
   createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   createdById     String?       @map("created_by") @db.Uuid
   createdBy       User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
@@ -209,7 +219,26 @@ model Invoice {
   clientId        String        @map("client_id") @db.Uuid
   client          Client        @relation(fields: [clientId, businessId], references: [id, businessId])
   lines           InvoiceLine[]
+  events          InvoiceEvent[]
 
+  // Empty until the invoice is sent. From then on, a trigger in the database
+  // refuses to change anything except the status and the payment.
+  number           String?
+  issueDate        DateTime? @map("issue_date") @db.Date
+  dueDate          DateTime? @map("due_date") @db.Date
+  netCents         Int?      @map("net_cents")
+  vatCents         Int?      @map("vat_cents")
+  grossCents       Int?      @map("gross_cents")
+  vat              Json?
+  seller           Json?
+  buyer            Json?
+  sentAt           DateTime? @map("sent_at") @db.Timestamptz(3)
+  paidAt           DateTime? @map("paid_at") @db.Timestamptz(3)
+  cancelsInvoiceId String?   @unique @map("cancels_invoice_id") @db.Uuid
+  cancels          Invoice?  @relation("cancellation", fields: [cancelsInvoiceId], references: [id], onDelete: NoAction)
+  cancelledBy      Invoice?  @relation("cancellation")
+
+  @@unique([businessId, number])
   @@index([businessId, createdAt])
   @@index([departmentId])
   @@index([clientId])
@@ -230,4 +259,41 @@ model InvoiceLine {
 
   @@unique([invoiceId, position])
   @@map("invoice_lines")
+}
+
+enum InvoiceAction {
+  created
+  submitted
+  returned
+  sent
+  paid
+  unpaid
+  cancelled
+}
+
+// The history of an invoice. Rows are only added.
+model InvoiceEvent {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  action    InvoiceAction
+  comment   String?
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  userId    String?       @map("user_id") @db.Uuid
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  invoiceId String        @map("invoice_id") @db.Uuid
+  invoice   Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@map("invoice_events")
+}
+
+// The last invoice number of a year. A sequence of PostgreSQL would leave gaps,
+// because it does not go back if a transaction fails.
+model NumberSequence {
+  businessId String   @map("business_id") @db.Uuid
+  year       Int
+  lastValue  Int      @map("last_value")
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@id([businessId, year])
+  @@map("number_sequences")
 }

@@ -165,7 +165,7 @@ describe('invoice drafts', () => {
       ]) {
         expect(response.json()).toMatchObject({
           statusCode: 409,
-          code: 'NOT_A_DRAFT',
+          code: 'WRONG_STATUS',
         });
       }
     },

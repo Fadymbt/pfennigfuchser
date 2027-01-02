@@ -19,7 +19,12 @@ const businessSelect = {
     select: { user: { select: { name: true, email: true } } },
     orderBy: { createdAt: 'asc' },
   },
-  _count: { select: { memberships: true } },
+  _count: {
+    select: {
+      memberships: true,
+      invoices: { where: { sentAt: { not: null } } },
+    },
+  },
 } as const;
 
 const listResponse = z.object({
@@ -38,6 +43,7 @@ const listResponse = z.object({
       isSuspended: z.boolean(),
       owners: z.array(z.object({ name: z.string(), email: z.string() })),
       userCount: z.number(),
+      sentInvoiceCount: z.number(),
     }),
   ),
 });
@@ -104,6 +110,7 @@ export const manageRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
             isSuspended: suspendedAt !== null,
             owners: memberships.map(({ user }) => user),
             userCount: _count.memberships,
+            sentInvoiceCount: _count.invoices,
           }),
         ),
       };
