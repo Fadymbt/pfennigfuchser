@@ -63,6 +63,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - **Sessions instead of JWT:** a session row can be deleted, so logging out works at once. The database only holds a hash of the token.
 - **argon2id from Node.js itself:** the hash that OWASP recommends first, without a native package to build.
 - **Pinned CI actions:** workflows use commit hashes, because a tag can be moved to different code.
+- **Money in cents:** prices are whole numbers, because decimal numbers in JavaScript are not exact (0.1 + 0.2 is not 0.3).
 - **Operators see little:** the management page gets names, sign-up dates and numbers, never clients, invoices or bank details. The access is only given on the server.
 - **One place for the look:** colors, fonts and headings are in `apps/web/src/index.css`, everything else is in `apps/web/src/components`. ESLint rejects styles in pages.
 

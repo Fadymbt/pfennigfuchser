@@ -3,6 +3,7 @@ import { CopyField } from '@/components/copy-field';
 import { ErrorMessage, Field, Form } from '@/components/form';
 import { Panel, Row } from '@/components/panel';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/format';
 import { AccessFields, readAccess } from './access-fields';
 import {
   type Department,
@@ -26,10 +27,6 @@ export const Invitations = ({
   const invite = useInvite(businessId);
   const withdraw = useWithdrawInvitation(businessId);
   const active = departments.filter(({ isArchived }) => !isArchived);
-  const formatDate = new Intl.DateTimeFormat(
-    i18n.language === 'de' ? 'de-DE' : 'en-GB',
-    { dateStyle: 'medium' },
-  );
 
   const describe = ({ role, expiresAt }: Invitation) => {
     const date = new Date(expiresAt);
@@ -37,7 +34,7 @@ export const Invitations = ({
 
     return `${t(`team.roles.${role}`)} · ${t(
       isExpired ? 'team.expired' : 'team.validUntil',
-      { date: formatDate.format(date) },
+      { date: formatDate(date, i18n.language) },
     )}`;
   };
 

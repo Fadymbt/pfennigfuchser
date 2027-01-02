@@ -5,7 +5,7 @@ import { requireUser } from '../auth/require-user.ts';
 import { createToken, hashToken } from '../auth/tokens.ts';
 import { NotFound, requireMember } from '../business/require-member.ts';
 import { type Database, isDuplicate } from '../database.ts';
-import { errorResponse } from '../errors.ts';
+import { commonErrors, errorResponse } from '../errors.ts';
 import { email, role } from '../schemas.ts';
 import { checkDepartments, checkOwnerLeft, lockTeam } from './rules.ts';
 
@@ -50,13 +50,7 @@ const memberParams = params.extend({ userId: z.uuid() });
 const invitationParams = params.extend({ invitationId: z.uuid() });
 const departmentParams = params.extend({ departmentId: z.uuid() });
 
-const errors = {
-  400: errorResponse,
-  401: errorResponse,
-  403: errorResponse,
-  404: errorResponse,
-  409: errorResponse,
-};
+const errors = { ...commonErrors, 409: errorResponse };
 
 const AlreadyMember = createError(
   'ALREADY_MEMBER',

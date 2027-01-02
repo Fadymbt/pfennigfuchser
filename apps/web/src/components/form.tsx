@@ -109,9 +109,10 @@ type Option<Value extends string> = { value: Value; label: string };
 type SelectFieldProps<Value extends string> = {
   label: string;
   name: string;
-  value: Value;
+  value?: Value;
+  defaultValue?: Value | undefined;
   options: Option<Value>[];
-  onValueChange: (value: Value) => void;
+  onValueChange?: (value: Value) => void;
 };
 
 export const SelectField = <Value extends string>({
@@ -129,7 +130,7 @@ export const SelectField = <Value extends string>({
         id={id}
         className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         onChange={(event) => {
-          onValueChange(event.target.value as Value);
+          onValueChange?.(event.target.value as Value);
         }}
         {...select}
       >

@@ -7,3 +7,11 @@ export const errorResponse = z.object({
   error: z.string(),
   message: z.string(),
 });
+
+/** The errors of a route that checks the input and the role. */
+export const commonErrors = {
+  400: errorResponse,
+  401: errorResponse,
+  403: errorResponse,
+  404: errorResponse,
+};

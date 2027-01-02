@@ -16,6 +16,9 @@ export const Suspended = createError(
   403,
 );
 
+/** The roles that can change clients, products and drafts. */
+export const writers: Role[] = ['owner', 'approver', 'editor'];
+
 const everyRole: Role[] = ['owner', 'approver', 'editor', 'viewer'];
 
 // The one place that decides who may work with a business.

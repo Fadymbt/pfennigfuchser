@@ -67,6 +67,8 @@ model Business {
   memberships     Membership[]
   departments     Department[]
   invitations     Invitation[]
+  clients         Client[]
+  products        Product[]
 
   @@map("businesses")
 }
@@ -125,4 +127,53 @@ model Invitation {
 
   @@unique([businessId, email])
   @@map("invitations")
+}
+
+model Client {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  name           String
+  street         String
+  postalCode     String    @map("postal_code")
+  city           String
+  country        String    @default("DE")
+  email          String?
+  vatId          String?   @map("vat_id")
+  buyerReference String?   @map("buyer_reference")
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  businessId     String    @map("business_id") @db.Uuid
+  business       Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([id, businessId]) // invoices will point to both columns
+  @@index([businessId, name])
+  @@map("clients")
+}
+
+enum Unit {
+  piece
+  hour
+  day
+  month
+  kilometer
+  flatRate  @map("flat_rate")
+}
+
+enum VatRate {
+  standard // 19 %
+  reduced // 7 %
+  zero // 0 %
+}
+
+// Invoices copy these values, so a new price never changes an old invoice.
+model Product {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  name           String
+  unit           Unit
+  unitPriceCents Int       @map("unit_price_cents") // without VAT
+  vatRate        VatRate   @map("vat_rate")
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  businessId     String    @map("business_id") @db.Uuid
+  business       Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, name])
+  @@map("products")
 }
