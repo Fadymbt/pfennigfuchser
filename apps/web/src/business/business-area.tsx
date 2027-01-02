@@ -1,4 +1,10 @@
-import { Building2Icon, NetworkIcon, UsersIcon } from 'lucide-react';
+import {
+  Building2Icon,
+  ContactIcon,
+  NetworkIcon,
+  PackageIcon,
+  UsersIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useParams } from 'react-router';
 import { Notice, PageMessage } from '@/components/page';
@@ -30,6 +36,12 @@ export const BusinessArea = () => {
       titleMenu={<BusinessSwitcher currentId={business.id} />}
       links={
         <>
+          <SideMenuLink to="clients" icon={<ContactIcon />}>
+            {t('clients.title')}
+          </SideMenuLink>
+          <SideMenuLink to="products" icon={<PackageIcon />}>
+            {t('products.title')}
+          </SideMenuLink>
           {business.role === 'owner' && (
             <>
               <SideMenuLink to="team" icon={<UsersIcon />}>

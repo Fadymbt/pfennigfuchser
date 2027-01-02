@@ -30,6 +30,10 @@ type Membership = {
 
 export type Business = BusinessDetails & Membership & { isSuspended: boolean };
 
+/** Viewers can only read, and so can everybody while it is suspended. */
+export const canWrite = ({ role, isSuspended }: Business) =>
+  role !== 'viewer' && !isSuspended;
+
 export const businessesKey = ['businesses'];
 export const businessKey = (id: string) => [...businessesKey, id];
 

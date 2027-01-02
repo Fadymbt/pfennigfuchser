@@ -5,6 +5,11 @@ import { SignUpPage } from '@/auth/sign-up-page';
 import { BusinessArea } from '@/business/business-area';
 import { BusinessSettingsPage } from '@/business/business-settings-page';
 import { NewBusinessPage } from '@/business/new-business-page';
+import { clients } from '@/catalog/clients';
+import { EntryPage } from '@/catalog/entry-page';
+import { ListPage } from '@/catalog/list-page';
+import { NewEntryPage } from '@/catalog/new-entry-page';
+import { products } from '@/catalog/products';
 import { HomePage } from '@/home-page';
 import { AccountLanguage, AddLanguage, LanguageFromUrl } from '@/i18n/routes';
 import { LandingPage } from '@/landing-page';
@@ -41,6 +46,24 @@ export const App = () => (
             <Route path="new" element={<NewBusinessPage />} />
             <Route path=":businessId" element={<BusinessArea />}>
               <Route index element={<Navigate to="settings" replace />} />
+              <Route path="clients" element={<ListPage {...clients} />} />
+              <Route
+                path="clients/new"
+                element={<NewEntryPage {...clients} />}
+              />
+              <Route
+                path="clients/:entryId"
+                element={<EntryPage {...clients} />}
+              />
+              <Route path="products" element={<ListPage {...products} />} />
+              <Route
+                path="products/new"
+                element={<NewEntryPage {...products} />}
+              />
+              <Route
+                path="products/:entryId"
+                element={<EntryPage {...products} />}
+              />
               <Route element={<TeamArea />}>
                 <Route path="team" element={<TeamPage />} />
                 <Route path="departments" element={<DepartmentsPage />} />

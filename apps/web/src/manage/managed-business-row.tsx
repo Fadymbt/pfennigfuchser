@@ -3,6 +3,7 @@ import { ConfirmButton } from '@/components/confirm-button';
 import { ErrorMessage } from '@/components/form';
 import { Row } from '@/components/panel';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/format';
 import { type ManagedBusiness, useSuspend } from './manage';
 
 type ManagedBusinessRowProps = { business: ManagedBusiness };
@@ -11,10 +12,7 @@ export const ManagedBusinessRow = ({ business }: ManagedBusinessRowProps) => {
   const { t, i18n } = useTranslation();
   const { id, name, createdAt, isSuspended, owners, userCount } = business;
   const suspend = useSuspend(id);
-  const date = new Date(createdAt).toLocaleDateString(
-    i18n.language === 'de' ? 'de-DE' : 'en-GB',
-    { dateStyle: 'medium' },
-  );
+  const date = formatDate(new Date(createdAt), i18n.language);
   const facts = [
     t('manage.signedUp', { date }),
     t('manage.users', { count: userCount }),
