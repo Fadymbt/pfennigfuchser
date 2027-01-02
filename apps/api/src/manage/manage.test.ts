@@ -91,6 +91,7 @@ describe('management', () => {
           isSuspended: false,
           owners: [{ name: 'Erika Mustermann', email: owner.email }],
           userCount: 1,
+          sentInvoiceCount: 0,
         },
       ],
     });

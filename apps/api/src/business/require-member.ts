@@ -19,6 +19,9 @@ export const Suspended = createError(
 /** The roles that can change clients, products and drafts. */
 export const writers: Role[] = ['owner', 'approver', 'editor'];
 
+/** The roles that can send and cancel invoices. */
+export const approvers: Role[] = ['owner', 'approver'];
+
 const everyRole: Role[] = ['owner', 'approver', 'editor', 'viewer'];
 
 // The one place that decides who may work with a business.

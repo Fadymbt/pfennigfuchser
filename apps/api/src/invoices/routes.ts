@@ -11,51 +11,47 @@ import type { Database, Transaction } from '../database.ts';
 import { commonErrors, errorResponse } from '../errors.ts';
 import type { Membership, Prisma } from '../generated/prisma/client.ts';
 import { countPages, pageQuery, toRange } from '../paging.ts';
-import { priceCents, text, unit, vatRate } from '../schemas.ts';
+import { text } from '../schemas.ts';
+import { lockInvoice, visibleDepartments, visibleInvoices } from './access.ts';
+import { today } from './days.ts';
+import {
+  invoiceBody,
+  invoiceResponse,
+  invoiceSummary,
+  toResponse,
+  withDetails,
+} from './response.ts';
 
 // The database stores whole cents up to about 21 million euros.
 const MAX_TOTAL_CENTS = 2_000_000_000;
 
-const lineBody = z.object({
-  description: z.string().trim().min(1).max(1000),
-  quantityThousandths: z.number().int().min(1).max(99_999_999),
-  unit,
-  unitPriceCents: priceCents,
-  vatRate,
-});
-
-const invoiceBody = z.object({
-  clientId: z.uuid(),
-  departmentId: z.uuid(),
-  serviceStart: z.iso.date(),
-  serviceEnd: z.iso.date().nullable(),
-  paymentTermDays: z.number().int().min(0).max(365),
-  note: z.string().trim().min(1).max(2000).nullable(),
-  lines: z.array(lineBody).min(1).max(200),
-});
-
-const invoiceSummary = z.object({
-  id: z.uuid(),
-  status: z.enum(['draft', 'pending', 'sent', 'paid', 'cancelled']),
-  createdAt: z.date(),
-  client: z.object({ id: z.uuid(), name: z.string() }),
-  department: z.object({ id: z.uuid(), name: z.string() }),
-  netCents: z.number(),
-  grossCents: z.number(),
-});
-
-const invoiceResponse = invoiceBody.extend(invoiceSummary.shape);
-
 const params = z.object({ businessId: z.uuid() });
 const invoiceParams = params.extend({ invoiceId: z.uuid() });
 
+const listQuery = pageQuery.extend({
+  status: z
+    .enum(['draft', 'pending', 'sent', 'overdue', 'paid', 'cancelled'])
+    .optional(),
+});
+
+type StatusFilter = NonNullable<z.infer<typeof listQuery>['status']>;
+
+const statusFilter = (status: StatusFilter): Prisma.InvoiceWhereInput => {
+  if (status === 'cancelled') {
+    return { OR: [{ status }, { type: 'cancellation' }] };
+  }
+  // Nobody pays a cancellation, so it is never open or overdue.
+  return status === 'overdue'
+    ? {
+        status: 'sent',
+        type: 'invoice',
+        dueDate: { lt: new Date(today()) },
+      }
+    : { status, type: 'invoice' };
+};
+
 const errors = { ...commonErrors, 409: errorResponse };
 
-const NotADraft = createError(
-  'NOT_A_DRAFT',
-  'Only drafts can be changed or deleted',
-  409,
-);
 const UnknownClient = createError(
   'UNKNOWN_CLIENT',
   'This client does not exist',
@@ -76,39 +72,6 @@ const TotalTooHigh = createError(
   'The total of the invoice is too high',
   400,
 );
-
-// Owners see all departments, everybody else only their own.
-const visibleDepartments = ({ businessId, userId, role }: Membership) =>
-  ({
-    businessId,
-    ...(role !== 'owner' && { members: { some: { userId } } }),
-  }) satisfies Prisma.DepartmentWhereInput;
-
-const visibleInvoices = (membership: Membership) =>
-  ({
-    businessId: membership.businessId,
-    department: visibleDepartments(membership),
-  }) satisfies Prisma.InvoiceWhereInput;
-
-const withDetails = {
-  client: { select: { id: true, name: true } },
-  department: { select: { id: true, name: true } },
-  business: { select: { isSmallBusiness: true } },
-  lines: { orderBy: { position: 'asc' } },
-} satisfies Prisma.InvoiceInclude;
-
-type InvoiceWithDetails = Prisma.InvoiceGetPayload<{
-  include: typeof withDetails;
-}>;
-
-const toDay = (date: Date) => date.toISOString().slice(0, 10);
-
-const toResponse = ({ business, ...invoice }: InvoiceWithDetails) => ({
-  ...invoice,
-  ...calculateTotals(invoice.lines, business.isSmallBusiness),
-  serviceStart: toDay(invoice.serviceStart),
-  serviceEnd: invoice.serviceEnd && toDay(invoice.serviceEnd),
-});
 
 type InvoiceBody = z.infer<typeof invoiceBody>;
 
@@ -142,21 +105,6 @@ const toData = ({ lines, serviceStart, serviceEnd, ...body }: InvoiceBody) => ({
   },
 });
 
-// Locks the invoice, so nobody can send it while somebody else changes it.
-const lockDraft = async (
-  tx: Transaction,
-  membership: Membership,
-  invoiceId: string,
-) => {
-  await tx.$queryRaw`SELECT id FROM invoices WHERE id = ${invoiceId}::uuid FOR UPDATE`;
-
-  const invoice = await tx.invoice.findFirst({
-    where: { id: invoiceId, ...visibleInvoices(membership) },
-  });
-  if (!invoice) throw new NotFound();
-  if (invoice.status !== 'draft') throw new NotADraft();
-};
-
 export const invoiceRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
   app,
   { db },
@@ -167,7 +115,7 @@ export const invoiceRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
     {
       schema: {
         params,
-        querystring: pageQuery,
+        querystring: listQuery,
         response: {
           200: z.object({
             found: z.number(),
@@ -179,7 +127,7 @@ export const invoiceRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
       },
     },
     async (request) => {
-      const { search, page } = request.query;
+      const { search, page, status } = request.query;
       const membership = await requireMember(
         db,
         request,
@@ -188,9 +136,19 @@ export const invoiceRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
 
       const where = {
         ...visibleInvoices(membership),
-        ...(search && {
-          client: { name: { contains: search, mode: 'insensitive' } },
-        }),
+        AND: [
+          status ? statusFilter(status) : {},
+          search
+            ? {
+                OR: [
+                  {
+                    client: { name: { contains: search, mode: 'insensitive' } },
+                  },
+                  { number: { contains: search, mode: 'insensitive' } },
+                ],
+              }
+            : {},
+        ],
       } satisfies Prisma.InvoiceWhereInput;
       const [invoices, found] = await Promise.all([
         db.invoice.findMany({
@@ -252,7 +210,12 @@ export const invoiceRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
       await check(db, member, body);
 
       const invoice = await db.invoice.create({
-        data: { ...toData(body), businessId, createdById: member.userId },
+        data: {
+          ...toData(body),
+          businessId,
+          createdById: member.userId,
+          events: { create: { action: 'created', userId: member.userId } },
+        },
         include: withDetails,
       });
 
@@ -297,13 +260,13 @@ export const invoiceRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
       const member = await requireMember(db, request, businessId, writers);
 
       const invoice = await db.$transaction(async (tx) => {
-        await lockDraft(tx, member, invoiceId);
+        await lockInvoice(tx, member, invoiceId, ['draft']);
         await check(tx, member, body);
 
         await tx.invoiceLine.deleteMany({ where: { invoiceId } });
         return tx.invoice.update({
           where: { id: invoiceId },
-          data: toData(body),
+          data: { ...toData(body), version: { increment: 1 } },
           include: withDetails,
         });
       });
@@ -326,7 +289,7 @@ export const invoiceRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
       const member = await requireMember(db, request, businessId, writers);
 
       await db.$transaction(async (tx) => {
-        await lockDraft(tx, member, invoiceId);
+        await lockInvoice(tx, member, invoiceId, ['draft']);
         await tx.invoice.delete({ where: { id: invoiceId } });
       });
 

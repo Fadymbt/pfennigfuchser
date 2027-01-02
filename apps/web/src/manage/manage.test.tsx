@@ -38,6 +38,7 @@ const answer = (path: string, options?: RequestInit) => {
       {
         id: 'b1',
         name: 'Mustermann Design',
+        sentInvoiceCount: 12,
         createdAt: '2026-12-30T12:00:00.000Z',
         isSuspended,
         owners: [{ name: 'Erika', email: 'erika@example.com' }],
@@ -88,7 +89,9 @@ describe('management page', () => {
     );
 
     expect(await screen.findByText(/^Owner: Erika/)).toBeTruthy();
-    expect(screen.getByText(/30 Dec 2026 · 3 users$/)).toBeTruthy();
+    expect(
+      screen.getByText(/30 Dec 2026 · 3 users · 12 invoices sent$/),
+    ).toBeTruthy();
   });
 
   it('searches and turns the pages', async () => {

@@ -34,6 +34,10 @@ export type Business = BusinessDetails & Membership & { isSuspended: boolean };
 export const canWrite = ({ role, isSuspended }: Business) =>
   role !== 'viewer' && !isSuspended;
 
+/** Approvers and owners send invoices. */
+export const canApprove = (business: Business) =>
+  canWrite(business) && business.role !== 'editor';
+
 export const businessesKey = ['businesses'];
 export const businessKey = (id: string) => [...businessesKey, id];
 

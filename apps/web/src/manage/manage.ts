@@ -13,6 +13,7 @@ export type ManagedBusiness = {
   isSuspended: boolean;
   owners: { name: string; email: string }[];
   userCount: number;
+  sentInvoiceCount: number;
 };
 
 type ManagedBusinesses = {

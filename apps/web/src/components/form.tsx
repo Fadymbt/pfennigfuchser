@@ -9,8 +9,9 @@ import { ApiError } from '@/lib/api';
 
 const errorTexts = {
   ALREADY_MEMBER: 'errors.alreadyMember',
+  INVOICE_CHANGED: 'errors.invoiceChanged',
+  WRONG_STATUS: 'errors.wrongStatus',
   BUSINESS_SUSPENDED: 'errors.businessSuspended',
-  NOT_A_DRAFT: 'errors.notADraft',
   TOTAL_TOO_HIGH: 'errors.totalTooHigh',
   WRONG_SERVICE_PERIOD: 'errors.wrongServicePeriod',
   DEPARTMENT_EXISTS: 'errors.departmentExists',
@@ -247,6 +248,7 @@ export const FieldGroup = ({
 
 type FormProps = {
   submitLabel: string;
+  submitVariant?: 'default' | 'outline';
   isPending: boolean;
   error: Error | null;
   success?: string;
@@ -259,6 +261,7 @@ type FormProps = {
 
 export const Form = ({
   submitLabel,
+  submitVariant = 'default',
   isPending,
   error,
   success,
@@ -286,7 +289,7 @@ export const Form = ({
       </Alert>
     )}
     {!readOnly && (
-      <Button type="submit" disabled={isPending}>
+      <Button type="submit" variant={submitVariant} disabled={isPending}>
         {submitLabel}
       </Button>
     )}

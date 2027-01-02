@@ -22,11 +22,15 @@ export type Totals = {
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
+// Rounds 0.5 away from zero. Math.round(-1.5) is -1, so a cancellation could
+// differ from its invoice by one cent.
+const round = (value: number) => Math.sign(value) * Math.round(Math.abs(value));
+
 export const lineNetCents = ({
   quantityThousandths,
   unitPriceCents,
 }: Omit<InvoiceLine, 'vatRate'>) =>
-  Math.round((quantityThousandths * unitPriceCents) / 1000);
+  round((quantityThousandths * unitPriceCents) / 1000);
 
 /**
  * VAT is rounded once per rate and not per line, as the e-invoice standard
@@ -45,7 +49,7 @@ export const calculateTotals = (
           const netCents = sum(
             lines.filter(({ vatRate }) => vatRate === rate).map(lineNetCents),
           );
-          const vatCents = Math.round((netCents * vatPercent[rate]) / 100);
+          const vatCents = round((netCents * vatPercent[rate]) / 100);
           return { rate, netCents, vatCents };
         });
 

@@ -10,12 +10,21 @@ type ManagedBusinessRowProps = { business: ManagedBusiness };
 
 export const ManagedBusinessRow = ({ business }: ManagedBusinessRowProps) => {
   const { t, i18n } = useTranslation();
-  const { id, name, createdAt, isSuspended, owners, userCount } = business;
+  const {
+    id,
+    name,
+    createdAt,
+    isSuspended,
+    owners,
+    userCount,
+    sentInvoiceCount,
+  } = business;
   const suspend = useSuspend(id);
   const date = formatDate(new Date(createdAt), i18n.language);
   const facts = [
     t('manage.signedUp', { date }),
     t('manage.users', { count: userCount }),
+    t('manage.sentInvoices', { count: sentInvoiceCount }),
     ...(isSuspended ? [t('manage.suspended')] : []),
   ];
 

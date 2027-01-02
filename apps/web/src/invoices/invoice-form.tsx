@@ -1,3 +1,4 @@
+import { calculateTotals } from '@pfennigfuchser/einvoice';
 import { type ComponentProps, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentBusiness } from '@/business/business';
@@ -25,7 +26,7 @@ import { emptyLine, fromLine, type LineInput, toLine } from './line-input';
 
 type InvoiceFormProps = Omit<
   ComponentProps<typeof Form>,
-  'submitLabel' | 'onSubmit' | 'children'
+  'submitLabel' | 'onSubmit' | 'readOnly' | 'children'
 > & {
   invoice?: Invoice;
   onSubmit: (values: InvoiceValues) => void;
@@ -154,26 +155,26 @@ export const InvoiceForm = ({
               ),
             );
           }}
-          {...(lines.length > 1 &&
-            !form.readOnly && {
-              onRemove: () => {
-                changeLines(lines.filter((other) => other !== line));
-                // The removed button had the focus, so it needs a new place.
-                addButton.current?.focus();
-              },
-            })}
+          {...(lines.length > 1 && {
+            onRemove: () => {
+              changeLines(lines.filter((other) => other !== line));
+              // The removed button had the focus, so it needs a new place.
+              addButton.current?.focus();
+            },
+          })}
         />
       ))}
-      {!form.readOnly && (
-        <AddLines
-          buttonRef={addButton}
-          onAdd={(line) => {
-            changeLines([...lines, line]);
-          }}
-        />
-      )}
+      <AddLines
+        buttonRef={addButton}
+        onAdd={(line) => {
+          changeLines([...lines, line]);
+        }}
+      />
 
-      <InvoiceTotals lines={lines.map(toLine)} />
+      <InvoiceTotals
+        totals={calculateTotals(lines.map(toLine), business.isSmallBusiness)}
+        isSmallBusiness={business.isSmallBusiness}
+      />
       <FieldGroup title={t('invoices.note')}>
         <LongField
           label={t('invoices.note')}

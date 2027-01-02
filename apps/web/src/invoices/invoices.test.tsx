@@ -8,12 +8,38 @@ import type { Invoice } from './invoices';
 
 const invoice: Invoice = {
   id: 'i1',
+  type: 'invoice',
   status: 'draft',
+  isOverdue: false,
+  number: null,
+  issueDate: null,
+  dueDate: null,
   createdAt: '2027-01-02T12:00:00.000Z',
   client: { id: 'c1', name: 'Bäckerei Schmidt' },
   department: { id: 'd1', name: 'General' },
   netCents: 12_825,
+  vat: [{ rate: 'standard', netCents: 12_825, vatCents: 2437 }],
+  vatCents: 2437,
   grossCents: 15_262,
+  version: 1,
+  seller: { isSmallBusiness: false },
+  buyer: {
+    name: 'Bäckerei Schmidt',
+    street: 'Hauptstraße 5',
+    postalCode: '50667',
+    city: 'Köln',
+  },
+  cancels: null,
+  cancelledBy: null,
+  events: [
+    {
+      id: 'e1',
+      action: 'created',
+      comment: null,
+      createdAt: '2027-01-02T12:00:00.000Z',
+      userName: 'Erika',
+    },
+  ],
   clientId: 'c1',
   departmentId: 'd1',
   serviceStart: '2027-01-02',
@@ -31,6 +57,13 @@ const invoice: Invoice = {
   ],
 };
 
+const sentInvoice = {
+  status: 'sent',
+  number: 'RE-2027-0001',
+  issueDate: '2027-01-02',
+  dueDate: '2027-01-16',
+} satisfies Partial<Invoice>;
+
 const product = {
   id: 'p1',
   name: 'Fachbuch',
@@ -41,6 +74,8 @@ const product = {
 
 let business: object;
 let stored: Invoice;
+let change: Partial<Invoice>; // what the API changes in its next answer
+let isTooLate: boolean;
 let clients: object[];
 let departments: object[];
 const sent = vi.fn<(request: string, body?: unknown) => void>();
@@ -57,6 +92,10 @@ const answer = (path: string, options?: RequestInit) => {
       `${options.method} ${request}`,
       options.body && JSON.parse(options.body as string),
     );
+    if (isTooLate) {
+      return Response.json({ code: 'WRONG_STATUS' }, { status: 409 });
+    }
+    stored = { ...stored, ...change };
     return Response.json(stored);
   }
   const page = { found: 1, pageCount: 1 };
@@ -89,7 +128,7 @@ const click = async (name: string) => {
 const total = () =>
   screen.getByText('Total', { selector: 'dt' }).nextSibling?.textContent;
 
-describe('invoice drafts', () => {
+describe('invoices', () => {
   beforeEach(() => {
     business = {
       id: 'b1',
@@ -100,6 +139,8 @@ describe('invoice drafts', () => {
       paymentTermDays: 30,
     };
     stored = invoice;
+    change = {};
+    isTooLate = false;
     clients = [invoice.client];
     departments = [invoice.department];
     sent.mockClear();
@@ -235,16 +276,142 @@ describe('invoice drafts', () => {
 
   it.each([
     ['viewers', { role: 'viewer' }, {}],
-    ['everybody after sending', {}, { status: 'sent' as const }],
+    ['editors after sending', {}, sentInvoice],
   ])('can only be read by %s', async (_, role, status) => {
     business = { ...business, ...role };
     stored = { ...invoice, ...status };
     open('/i1');
 
-    const client = await screen.findByLabelText('Client');
-    expect(client.matches(':disabled')).toBe(true);
+    expect(await screen.findByText('Webdesign')).toBeTruthy();
+    expect(total()).toBe('€152.62');
+    expect(screen.queryByLabelText('Client')).toBeNull();
     expect(
-      screen.queryByRole('button', { name: /^(Save|Add|Remove|Delete)/ }),
+      screen.queryByRole('button', {
+        name: /^(Save|Add|Remove|Delete|Send|Submit|Mark|Cancel)/,
+      }),
     ).toBeNull();
+  });
+
+  it('lets an editor submit, but not send', async () => {
+    change = { status: 'pending' };
+    open('/i1');
+
+    await click('Submit for approval');
+
+    expect(sent).toHaveBeenCalledWith('POST /invoices/i1/submit', undefined);
+    expect(await screen.findByText('Waiting for approval')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Send invoice' })).toBeNull();
+  });
+
+  it('sends exactly the version that was saved', async () => {
+    business = { ...business, role: 'approver' };
+    change = { version: 2 };
+    open('/i1');
+
+    await userEvent.type(
+      await screen.findByLabelText(/^Note for the client/),
+      'Thank you',
+    );
+    const button = screen.getByRole('button', { name: 'Send invoice' });
+    expect(button).toHaveProperty('disabled', true);
+    await click('Save draft');
+    await screen.findByText('Your changes are saved.');
+    await click('Send invoice');
+    expect(sent).toHaveBeenCalledTimes(1);
+
+    change = sentInvoice;
+    await click('Send invoice');
+
+    expect(sent).toHaveBeenLastCalledWith('POST /invoices/i1/send', {
+      version: 2,
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Invoice RE-2027-0001' }),
+    ).toBeTruthy();
+  });
+
+  it('returns an invoice with a comment', async () => {
+    business = { ...business, role: 'approver' };
+    stored = { ...invoice, status: 'pending' };
+    change = { status: 'draft' };
+    open('/i1');
+
+    await userEvent.type(
+      await screen.findByLabelText(/^What should be changed/),
+      'Wrong price',
+    );
+    await click('Back to draft');
+
+    expect(sent).toHaveBeenCalledWith('POST /invoices/i1/return', {
+      comment: 'Wrong price',
+    });
+    expect(await screen.findByLabelText('Client')).toBeTruthy();
+  });
+
+  it('marks as paid, and cancels only after a question', async () => {
+    business = { ...business, role: 'approver' };
+    stored = { ...invoice, ...sentInvoice };
+    change = { status: 'paid' };
+    open('/i1');
+
+    await click('Mark as paid');
+    expect(sent).toHaveBeenCalledWith('PUT /invoices/i1/payment', {
+      isPaid: true,
+    });
+    await screen.findByRole('button', { name: 'Mark as not paid' });
+
+    change = {
+      status: 'cancelled',
+      cancelledBy: { id: 'i2', number: 'RE-2027-0002' },
+    };
+    await click('Cancel invoice');
+    expect(sent).toHaveBeenCalledTimes(1);
+    await click('Cancel invoice');
+
+    expect(sent).toHaveBeenLastCalledWith(
+      'POST /invoices/i1/cancel',
+      undefined,
+    );
+    const link = await screen.findByRole('link', { name: 'RE-2027-0002' });
+    expect(link.getAttribute('href')).toBe('/en/app/b1/invoices/i2');
+    expect(screen.queryByRole('button', { name: /^(Mark|Cancel)/ })).toBeNull();
+  });
+
+  it('explains it if somebody else was faster', async () => {
+    business = { ...business, role: 'approver' };
+    stored = { ...invoice, ...sentInvoice };
+    isTooLate = true;
+    open('/i1');
+
+    await click('Mark as paid');
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'the status of the invoice has changed',
+    );
+  });
+
+  it('filters by status and keeps the filter in the address', async () => {
+    stored = { ...invoice, ...sentInvoice, isOverdue: true };
+    open('?status=overdue');
+
+    expect(
+      await screen.findByRole('link', {
+        name: 'RE-2027-0001, Bäckerei Schmidt',
+      }),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Status')).toHaveProperty('value', 'overdue');
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/businesses/b1/invoices?search=&page=1&status=overdue',
+      undefined,
+    );
+
+    await userEvent.selectOptions(screen.getByLabelText('Status'), 'Paid');
+
+    await vi.waitFor(() => {
+      expect(fetch).toHaveBeenCalledWith(
+        '/api/businesses/b1/invoices?search=&page=1&status=paid',
+        undefined,
+      );
+    });
   });
 });

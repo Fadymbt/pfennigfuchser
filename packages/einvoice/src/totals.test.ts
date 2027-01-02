@@ -46,6 +46,21 @@ describe('calculateTotals', () => {
     expect(calculateTotals(lines, false).vatCents).toBe(2);
   });
 
+  it('gives the exact opposite for a cancellation', () => {
+    const lines = [line(5, 'standard', 500), line(50, 'reduced', 1000)];
+    const negative = lines.map((line) => ({
+      ...line,
+      quantityThousandths: -line.quantityThousandths,
+    }));
+
+    const { netCents, vatCents, grossCents } = calculateTotals(lines, false);
+    expect(calculateTotals(negative, false)).toMatchObject({
+      netCents: -netCents,
+      vatCents: -vatCents,
+      grossCents: -grossCents,
+    });
+  });
+
   it('charges no VAT for a small business', () => {
     expect(calculateTotals([line(10_000)], true)).toEqual({
       netCents: 10_000,

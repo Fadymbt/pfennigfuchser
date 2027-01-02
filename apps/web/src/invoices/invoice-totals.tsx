@@ -1,15 +1,16 @@
-import { calculateTotals } from '@pfennigfuchser/einvoice';
+import type { Totals } from '@pfennigfuchser/einvoice';
 import { useTranslation } from 'react-i18next';
-import { useCurrentBusiness } from '@/business/business';
 import { Amounts } from '@/components/amounts';
 import { Panel } from '@/components/panel';
 import { formatCents } from '@/lib/format';
-import type { Line } from './invoices';
 
-export const InvoiceTotals = ({ lines }: { lines: Line[] }) => {
+type InvoiceTotalsProps = { totals: Totals; isSmallBusiness: boolean };
+
+export const InvoiceTotals = ({
+  totals: { netCents, vat, grossCents },
+  isSmallBusiness,
+}: InvoiceTotalsProps) => {
   const { t, i18n } = useTranslation();
-  const { isSmallBusiness } = useCurrentBusiness();
-  const { netCents, vat, grossCents } = calculateTotals(lines, isSmallBusiness);
   const format = (cents: number) => formatCents(cents, i18n.language);
 
   return (
