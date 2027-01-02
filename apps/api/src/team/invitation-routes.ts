@@ -3,6 +3,7 @@ import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { requireUser } from '../auth/require-user.ts';
 import { hashToken } from '../auth/tokens.ts';
+import { Suspended } from '../business/require-member.ts';
 import type { Database } from '../database.ts';
 import { errorResponse } from '../errors.ts';
 import { role } from '../schemas.ts';
@@ -73,9 +74,10 @@ export const invitationRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
     },
     async (request) => {
       const user = await requireUser(db, request);
-      const { id, businessId, email, role, departmentIds } =
+      const { id, businessId, business, email, role, departmentIds } =
         await findInvitation(request.body.token);
       if (user.email !== email) throw new OtherEmail();
+      if (business.suspendedAt) throw new Suspended();
 
       await db.$transaction(async (tx) => {
         // Only one of two requests at the same moment can delete the row.

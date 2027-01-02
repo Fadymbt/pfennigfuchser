@@ -35,7 +35,11 @@ const businessBody = z.object({
   contactPhone: text.nullable(),
 });
 
-const businessResponse = businessBody.extend({ id: z.uuid(), role });
+const businessResponse = businessBody.extend({
+  id: z.uuid(),
+  role,
+  isSuspended: z.boolean(),
+});
 
 const listResponse = z.array(
   z.object({ id: z.uuid(), name: z.string(), role }),
@@ -100,7 +104,9 @@ export const businessRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
         },
       });
 
-      return reply.code(201).send({ ...business, role: 'owner' });
+      return reply
+        .code(201)
+        .send({ ...business, role: 'owner', isSuspended: false });
     },
   );
 
@@ -116,7 +122,7 @@ export const businessRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
       const { businessId } = request.params;
       const { business, role } = await requireMember(db, request, businessId);
 
-      return { ...business, role };
+      return { ...business, role, isSuspended: business.suspendedAt !== null };
     },
   );
 
@@ -144,7 +150,7 @@ export const businessRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
         data: request.body,
       });
 
-      return { ...business, role };
+      return { ...business, role, isSuspended: false };
     },
   );
 

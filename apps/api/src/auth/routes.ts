@@ -37,6 +37,7 @@ const userResponse = z.object({
   email: z.string(),
   name: z.string(),
   locale,
+  isOperator: z.boolean(),
 });
 
 const EmailTaken = createError(

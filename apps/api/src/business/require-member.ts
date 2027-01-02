@@ -10,6 +10,11 @@ export const NotAllowed = createError(
   'Your role cannot do this',
   403,
 );
+export const Suspended = createError(
+  'BUSINESS_SUSPENDED',
+  'This business is suspended and can only be read',
+  403,
+);
 
 const everyRole: Role[] = ['owner', 'approver', 'editor', 'viewer'];
 
@@ -30,6 +35,9 @@ export const requireMember = async (
   // Strangers get "not found", so nobody can find out which businesses exist.
   if (!membership) throw new NotFound();
   if (!allowed.includes(membership.role)) throw new NotAllowed();
+  if (membership.business.suspendedAt && request.method !== 'GET') {
+    throw new Suspended();
+  }
 
   return membership;
 };

@@ -20,6 +20,7 @@ model User {
   name         String
   locale       Locale       @default(de)
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  isOperator   Boolean      @default(false) @map("is_operator")
   sessions     Session[]
   memberships  Membership[]
 
@@ -61,6 +62,7 @@ model Business {
   contactName     String       @map("contact_name")
   contactEmail    String       @map("contact_email")
   contactPhone    String?      @map("contact_phone")
+  suspendedAt     DateTime?    @map("suspended_at") @db.Timestamptz(3)
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   memberships     Membership[]
   departments     Department[]

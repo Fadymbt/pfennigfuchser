@@ -41,6 +41,8 @@ The tests use a real PostgreSQL, so start it first with `docker compose up -d --
 
 After changing `apps/api/prisma/schema.prisma`, create a migration with `pn --filter api db:migrate --name what_changed`.
 
+To see all businesses under `/manage`, give an account operator access with `pn --filter api operator add erika@example.com`.
+
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). A Git hook and CI check them.
 
 ## Project structure
@@ -61,6 +63,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - **Sessions instead of JWT:** a session row can be deleted, so logging out works at once. The database only holds a hash of the token.
 - **argon2id from Node.js itself:** the hash that OWASP recommends first, without a native package to build.
 - **Pinned CI actions:** workflows use commit hashes, because a tag can be moved to different code.
+- **Operators see little:** the management page gets names, sign-up dates and numbers, never clients, invoices or bank details. The access is only given on the server.
 - **One place for the look:** colors, fonts and headings are in `apps/web/src/index.css`, everything else is in `apps/web/src/components`. ESLint rejects styles in pages.
 
 ## License

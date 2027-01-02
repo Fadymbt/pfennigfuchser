@@ -11,6 +11,7 @@ import { authRoutes } from './auth/routes.ts';
 import { businessRoutes } from './business/routes.ts';
 import type { Database } from './database.ts';
 import { healthRoutes } from './health/routes.ts';
+import { manageRoutes } from './manage/routes.ts';
 import { invitationRoutes } from './team/invitation-routes.ts';
 import { teamRoutes } from './team/routes.ts';
 
@@ -39,6 +40,7 @@ export const buildApp = async (
     db,
   });
   await app.register(invitationRoutes, { prefix: '/api/invitations', db });
+  await app.register(manageRoutes, { prefix: '/api/manage', db });
 
   return app;
 };
