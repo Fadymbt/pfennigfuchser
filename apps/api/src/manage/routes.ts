@@ -5,13 +5,7 @@ import { requireUser } from '../auth/require-user.ts';
 import { NotFound } from '../business/require-member.ts';
 import type { Database } from '../database.ts';
 import { errorResponse } from '../errors.ts';
-
-const PAGE_SIZE = 20;
-
-const listQuery = z.object({
-  search: z.string().trim().max(200).default(''),
-  page: z.coerce.number().int().min(1).max(100_000).default(1),
-});
+import { countPages, pageQuery, toRange } from '../paging.ts';
 
 // Everything an operator may know about a business. Addresses, tax and bank
 // details, clients and invoices are the private data of the business.
@@ -65,7 +59,7 @@ export const manageRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
     '/businesses',
     {
       schema: {
-        querystring: listQuery,
+        querystring: pageQuery,
         response: { 200: listResponse, 404: errorResponse },
       },
     },
@@ -92,8 +86,7 @@ export const manageRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
           where,
           select: businessSelect,
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-          skip: (page - 1) * PAGE_SIZE,
-          take: PAGE_SIZE,
+          ...toRange(page),
         }),
         db.business.count({ where }),
         db.business.count(),
@@ -104,7 +97,7 @@ export const manageRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
       return {
         totals: { businesses: all, suspended, users },
         found,
-        pageCount: Math.max(1, Math.ceil(found / PAGE_SIZE)),
+        pageCount: countPages(found),
         businesses: businesses.map(
           ({ suspendedAt, memberships, _count, ...business }) => ({
             ...business,

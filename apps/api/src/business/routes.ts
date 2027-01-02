@@ -4,28 +4,21 @@ import { z } from 'zod';
 import { requireUser } from '../auth/require-user.ts';
 import type { Database } from '../database.ts';
 import { errorResponse } from '../errors.ts';
-import { role } from '../schemas.ts';
+import { compact, postalCode, role, text, vatId } from '../schemas.ts';
 import { isValidIban } from './iban.ts';
 import { requireMember } from './require-member.ts';
-
-const text = z.string().trim().min(1).max(200);
-
-// People type an IBAN with spaces, but we store it without them.
-const compact = z
-  .string()
-  .overwrite((value) => value.replace(/\s/g, '').toUpperCase());
 
 const businessBody = z.object({
   name: text,
   street: text,
-  postalCode: z.string().regex(/^\d{5}$/),
+  postalCode,
   city: text,
   taxNumber: z
     .string()
     .trim()
     .regex(/^[\d/ ]{10,16}$/)
     .nullable(),
-  vatId: compact.regex(/^DE\d{9}$/).nullable(),
+  vatId: vatId.nullable(),
   isSmallBusiness: z.boolean(),
   iban: compact.nullable(),
   bic: compact.regex(/^[A-Z]{6}[A-Z\d]{2}([A-Z\d]{3})?$/).nullable(),

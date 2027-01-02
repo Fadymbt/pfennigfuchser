@@ -9,9 +9,11 @@ import {
 } from 'fastify-type-provider-zod';
 import { authRoutes } from './auth/routes.ts';
 import { businessRoutes } from './business/routes.ts';
+import { clientRoutes } from './clients/routes.ts';
 import type { Database } from './database.ts';
 import { healthRoutes } from './health/routes.ts';
 import { manageRoutes } from './manage/routes.ts';
+import { productRoutes } from './products/routes.ts';
 import { invitationRoutes } from './team/invitation-routes.ts';
 import { teamRoutes } from './team/routes.ts';
 
@@ -37,6 +39,14 @@ export const buildApp = async (
   await app.register(businessRoutes, { prefix: '/api/businesses', db });
   await app.register(teamRoutes, {
     prefix: '/api/businesses/:businessId/team',
+    db,
+  });
+  await app.register(clientRoutes, {
+    prefix: '/api/businesses/:businessId/clients',
+    db,
+  });
+  await app.register(productRoutes, {
+    prefix: '/api/businesses/:businessId/products',
     db,
   });
   await app.register(invitationRoutes, { prefix: '/api/invitations', db });
