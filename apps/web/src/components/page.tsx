@@ -5,6 +5,7 @@ import { Card, CardContent } from './ui/card';
 type PageProps = {
   title: string;
   heading?: string; // when it differs from the title of the browser tab
+  badge?: ReactNode; // beside the heading
   card?: boolean; // small and centered, for short forms
   children: ReactNode;
 };
@@ -12,12 +13,21 @@ type PageProps = {
 export const Page = ({
   title,
   heading = title,
+  badge,
   card = false,
   children,
 }: PageProps) => {
   const content = (
     <>
-      <h1>{heading}</h1>
+      {badge ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="min-w-0 wrap-anywhere">{heading}</h1>
+          {/* Screen readers read it again when it changes. */}
+          <span aria-live="polite">{badge}</span>
+        </div>
+      ) : (
+        <h1>{heading}</h1>
+      )}
       {children}
     </>
   );

@@ -1,22 +1,23 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
-import { canWrite, useCurrentBusiness } from '@/business/business';
-import { ConfirmButton } from '@/components/confirm-button';
-import { ErrorMessage } from '@/components/form';
+import { useParams } from 'react-router';
+import { canApprove, canWrite, useCurrentBusiness } from '@/business/business';
 import { Page, PageMessage } from '@/components/page';
 import { ApiError } from '@/lib/api';
 import { NotFoundPage } from '@/not-found-page';
-import { InvoiceForm } from './invoice-form';
-import { useDeleteInvoice, useInvoice, useSaveInvoice } from './invoices';
+import { DraftEditor } from './draft-editor';
+import { InvoiceHistory } from './invoice-history';
+import { InvoiceView } from './invoice-view';
+import { useInvoice } from './invoices';
+import { ReturnForm } from './return-form';
+import { SendPanel } from './send-panel';
+import { SentPanel } from './sent-panel';
+import { StatusBadge } from './status-badge';
 
 export const InvoicePage = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { invoiceId = '' } = useParams();
   const business = useCurrentBusiness();
   const { data: invoice, error } = useInvoice(business.id, invoiceId);
-  const save = useSaveInvoice(business.id, invoiceId);
-  const remove = useDeleteInvoice(business.id, invoiceId);
 
   if (!invoice) {
     if (!error) return <PageMessage>{t('common.loading')}</PageMessage>;
@@ -26,37 +27,33 @@ export const InvoicePage = () => {
       <PageMessage role="alert">{t('common.serverDown')}</PageMessage>
     );
   }
-  const isEditable = canWrite(business) && invoice.status === 'draft';
+  const { id, type, status, number, client, events } = invoice;
+  const mayWrite = canWrite(business);
+  const isSent = type === 'invoice' && ['sent', 'paid'].includes(status);
 
   return (
-    <Page title={t('invoices.draftFor', { client: invoice.client.name })}>
-      <InvoiceForm
-        key={invoice.id}
-        invoice={invoice}
-        isPending={save.isPending}
-        error={save.error}
-        {...(save.isSuccess && { success: t('business.saved') })}
-        readOnly={!isEditable}
-        onChange={() => {
-          if (save.isSuccess) save.reset();
-        }}
-        onSubmit={(values) => {
-          save.mutate(values);
-        }}
-      />
-      {isEditable && (
-        <ConfirmButton
-          label={t('invoices.delete')}
-          question={t('invoices.deleteQuestion')}
-          isPending={remove.isPending}
-          onConfirm={() => {
-            remove.mutate(undefined, {
-              onSuccess: () => void navigate('../invoices', { replace: true }),
-            });
-          }}
-        />
+    <Page
+      key={id}
+      title={
+        number
+          ? t(`invoices.types.${type}`, { number })
+          : t('invoices.draftFor', { client: client.name })
+      }
+      badge={<StatusBadge invoice={invoice} />}
+    >
+      {mayWrite && status === 'draft' ? (
+        <DraftEditor invoice={invoice} />
+      ) : (
+        <InvoiceView invoice={invoice} />
       )}
-      <ErrorMessage error={remove.error} />
+      {mayWrite && status === 'pending' && (
+        <>
+          <SendPanel invoice={invoice} version={invoice.version} />
+          <ReturnForm id={id} />
+        </>
+      )}
+      {canApprove(business) && isSent && <SentPanel id={id} status={status} />}
+      <InvoiceHistory events={events} />
     </Page>
   );
 };

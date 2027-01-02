@@ -7,6 +7,8 @@ type ConfirmButtonProps = {
   label: string;
   description?: string; // names the entry of a list for screen readers
   question: string;
+  variant?: 'default' | 'outline' | 'destructive';
+  disabled?: boolean;
   isPending: boolean;
   onConfirm: () => void;
 };
@@ -16,6 +18,8 @@ export const ConfirmButton = ({
   label,
   description,
   question,
+  variant = 'destructive',
+  disabled = false,
   isPending,
   onConfirm,
 }: ConfirmButtonProps) => {
@@ -26,7 +30,8 @@ export const ConfirmButton = ({
     return (
       <Actions>
         <Button
-          variant="destructive"
+          variant={variant}
+          disabled={disabled}
           aria-label={description}
           onClick={() => {
             setIsAsking(true);
@@ -42,7 +47,11 @@ export const ConfirmButton = ({
     <div role="group" aria-label={question} className="grid gap-3">
       <p>{question}</p>
       <Actions>
-        <Button variant="destructive" disabled={isPending} onClick={onConfirm}>
+        <Button
+          variant={variant}
+          disabled={disabled || isPending}
+          onClick={onConfirm}
+        >
           {label}
         </Button>
         {/* The safe answer gets the focus. */}
@@ -53,7 +62,7 @@ export const ConfirmButton = ({
             setIsAsking(false);
           }}
         >
-          {t('common.cancel')}
+          {t('common.goBack')}
         </Button>
       </Actions>
     </div>
