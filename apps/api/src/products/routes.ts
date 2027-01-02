@@ -9,14 +9,13 @@ import type { Database } from '../database.ts';
 import { commonErrors } from '../errors.ts';
 import type { Product } from '../generated/prisma/client.ts';
 import { archivePageQuery, countPages, toRange } from '../paging.ts';
-import { text } from '../schemas.ts';
+import { priceCents, text, unit, vatRate } from '../schemas.ts';
 
 const productBody = z.object({
   name: text,
-  unit: z.enum(['piece', 'hour', 'day', 'month', 'kilometer', 'flatRate']),
-  // Cents, because 0.1 + 0.2 is not exactly 0.3 in JavaScript.
-  unitPriceCents: z.number().int().min(0).max(999_999_999),
-  vatRate: z.enum(['standard', 'reduced', 'zero']),
+  unit,
+  unitPriceCents: priceCents,
+  vatRate,
 });
 
 const productResponse = productBody.extend({
@@ -55,7 +54,7 @@ export const productRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
     },
     async (request) => {
       const { businessId } = request.params;
-      const { search, page, archived } = request.query;
+      const { search, page, pageSize, archived } = request.query;
       await requireMember(db, request, businessId);
 
       const where = {
@@ -69,14 +68,14 @@ export const productRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
         db.product.findMany({
           where,
           orderBy: [{ name: 'asc' }, { id: 'asc' }],
-          ...toRange(page),
+          ...toRange(page, pageSize),
         }),
         db.product.count({ where }),
       ]);
 
       return {
         found,
-        pageCount: countPages(found),
+        pageCount: countPages(found, pageSize),
         products: products.map(toResponse),
       };
     },

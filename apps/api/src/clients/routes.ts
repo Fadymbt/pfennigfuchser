@@ -58,7 +58,7 @@ export const clientRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
     },
     async (request) => {
       const { businessId } = request.params;
-      const { search, page, archived } = request.query;
+      const { search, page, pageSize, archived } = request.query;
       await requireMember(db, request, businessId);
 
       const where = {
@@ -75,14 +75,14 @@ export const clientRoutes: FastifyPluginCallbackZod<{ db: Database }> = (
         db.client.findMany({
           where,
           orderBy: [{ name: 'asc' }, { id: 'asc' }],
-          ...toRange(page),
+          ...toRange(page, pageSize),
         }),
         db.client.count({ where }),
       ]);
 
       return {
         found,
-        pageCount: countPages(found),
+        pageCount: countPages(found, pageSize),
         clients: clients.map(toResponse),
       };
     },
