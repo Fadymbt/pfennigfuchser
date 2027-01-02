@@ -38,6 +38,8 @@ export const de: Texts = {
   },
   errors: {
     alreadyMember: 'Diese Person gehört bereits zum Team.',
+    businessSuspended:
+      'Dieses Unternehmen ist gesperrt. Sie können alles lesen, aber nichts ändern.',
     departmentExists: 'Es gibt bereits eine Abteilung mit diesem Namen.',
     departmentMissing: 'Bitte wählen Sie mindestens eine Abteilung.',
     invitationInvalid:
@@ -68,6 +70,8 @@ export const de: Texts = {
     details: 'Unternehmensdaten',
     save: 'Änderungen speichern',
     saved: 'Ihre Änderungen sind gespeichert.',
+    suspended:
+      'Dieses Unternehmen ist gesperrt. Sie können weiterhin alles lesen, aber nichts ändern.',
     ownerOnly: 'Nur der Inhaber kann diese Angaben ändern.',
     example: 'Zum Beispiel {{value}}',
     address: 'Name und Anschrift',
@@ -145,6 +149,32 @@ export const de: Texts = {
     archived: 'archiviert',
     restore: 'Wiederherstellen',
     restoreFor: '{{name}} wiederherstellen',
+  },
+  manage: {
+    title: 'Verwaltung',
+    totals:
+      'Unternehmen: {{businesses}}, gesperrt: {{suspended}}, Benutzerkonten: {{users}}',
+    privacy:
+      'Aus Datenschutzgründen sehen Sie nur, was für den Betrieb nötig ist. Kunden, Rechnungen und Bankdaten bleiben privat.',
+    businesses: 'Unternehmen',
+    searchLabel: 'Name des Unternehmens oder E-Mail eines Inhabers',
+    search: 'Suchen',
+    found_one: '{{count}} Unternehmen gefunden',
+    found_other: '{{count}} Unternehmen gefunden',
+    owner: 'Inhaber: {{owners}}',
+    signedUp: 'Registriert am {{date}}',
+    users_one: '{{count}} Benutzer',
+    users_other: '{{count}} Benutzer',
+    suspended: 'gesperrt',
+    suspend: 'Sperren',
+    suspendFor: '{{name}} sperren',
+    suspendQuestion:
+      'Die Benutzer von {{name}} können ihre Daten dann noch lesen, aber nicht mehr ändern. Dieses Unternehmen sperren?',
+    restore: 'Sperre aufheben',
+    restoreFor: 'Sperre aufheben für {{name}}',
+    page: 'Seite {{page}} von {{pageCount}}',
+    previous: 'Zurück',
+    next: 'Weiter',
   },
   invitation: {
     title: 'Einladung',

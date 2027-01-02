@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { Alert, AlertDescription } from './ui/alert';
 import { Card, CardContent } from './ui/card';
 
 type PageProps = {
@@ -46,6 +47,15 @@ export const Page = ({
 /** A row of buttons that wraps on small screens. */
 export const Actions = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-wrap gap-3">{children}</div>
+);
+
+/** A message above the page. */
+export const Notice = ({ children }: { children: ReactNode }) => (
+  <aside className="mx-auto w-full max-w-3xl px-4 pt-6">
+    <Alert role="note">
+      <AlertDescription>{children}</AlertDescription>
+    </Alert>
+  </aside>
 );
 
 /** A short text in place of a page, such as "Loading". */

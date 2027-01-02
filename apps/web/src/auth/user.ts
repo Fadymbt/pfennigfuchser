@@ -7,6 +7,7 @@ export type User = {
   email: string;
   name: string;
   locale: Language;
+  isOperator: boolean;
 };
 
 const userKey = ['user'];

@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/api';
 
 const errorTexts = {
   ALREADY_MEMBER: 'errors.alreadyMember',
+  BUSINESS_SUSPENDED: 'errors.businessSuspended',
   DEPARTMENT_EXISTS: 'errors.departmentExists',
   DEPARTMENT_MISSING: 'errors.departmentMissing',
   EMAIL_TAKEN: 'errors.emailTaken',
