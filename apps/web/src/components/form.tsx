@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { type ComponentProps, type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription } from './ui/alert';
@@ -9,6 +10,9 @@ import { ApiError } from '@/lib/api';
 const errorTexts = {
   ALREADY_MEMBER: 'errors.alreadyMember',
   BUSINESS_SUSPENDED: 'errors.businessSuspended',
+  NOT_A_DRAFT: 'errors.notADraft',
+  TOTAL_TOO_HIGH: 'errors.totalTooHigh',
+  WRONG_SERVICE_PERIOD: 'errors.wrongServicePeriod',
   DEPARTMENT_EXISTS: 'errors.departmentExists',
   DEPARTMENT_MISSING: 'errors.departmentMissing',
   EMAIL_TAKEN: 'errors.emailTaken',
@@ -76,6 +80,36 @@ export const Field = ({
   );
 };
 
+type LongFieldProps = Omit<ComponentProps<'textarea'>, 'className'> & {
+  label: string;
+  required?: boolean;
+};
+
+/** A field for a text of several lines. */
+export const LongField = ({
+  label,
+  required = true,
+  ...textarea
+}: LongFieldProps) => {
+  const { t } = useTranslation();
+  const id = useId();
+
+  return (
+    <div className="grid content-start gap-2 sm:col-span-full">
+      <Label htmlFor={id}>
+        {required ? label : `${label} (${t('common.optional')})`}
+      </Label>
+      <textarea
+        id={id}
+        required={required}
+        rows={2}
+        className="field-sizing-content w-full rounded-lg border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+        {...textarea}
+      />
+    </div>
+  );
+};
+
 type CheckFieldProps = Omit<ComponentProps<'input'>, 'type' | 'className'> & {
   label: string;
   hint: string;
@@ -111,6 +145,7 @@ type SelectFieldProps<Value extends string> = {
   name: string;
   value?: Value;
   defaultValue?: Value | undefined;
+  required?: boolean;
   options: Option<Value>[];
   onValueChange?: (value: Value) => void;
 };
@@ -175,10 +210,20 @@ export const CheckGroup = ({
   </fieldset>
 );
 
-type FieldGroupProps = { title: string; hint?: string; children: ReactNode };
+type FieldGroupProps = {
+  title: string;
+  hint?: string;
+  columns?: 2 | 4;
+  children: ReactNode;
+};
 
 /** A titled part of a long form, with two columns if there is room. */
-export const FieldGroup = ({ title, hint, children }: FieldGroupProps) => (
+export const FieldGroup = ({
+  title,
+  hint,
+  columns = 2,
+  children,
+}: FieldGroupProps) => (
   <fieldset className="min-w-0 rounded-xl bg-card p-6 text-sm ring-1 ring-foreground/10">
     {/* Floating keeps the legend inside the box. */}
     <legend className="float-left mb-4 w-full text-base font-semibold">
@@ -189,7 +234,14 @@ export const FieldGroup = ({ title, hint, children }: FieldGroupProps) => (
         </span>
       )}
     </legend>
-    <div className="clear-both grid gap-5 sm:grid-cols-2">{children}</div>
+    <div
+      className={cn(
+        'clear-both grid gap-5 sm:grid-cols-2',
+        columns === 4 && 'md:grid-cols-4',
+      )}
+    >
+      {children}
+    </div>
   </fieldset>
 );
 

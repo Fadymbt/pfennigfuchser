@@ -12,6 +12,7 @@ import { businessRoutes } from './business/routes.ts';
 import { clientRoutes } from './clients/routes.ts';
 import type { Database } from './database.ts';
 import { healthRoutes } from './health/routes.ts';
+import { invoiceRoutes } from './invoices/routes.ts';
 import { manageRoutes } from './manage/routes.ts';
 import { productRoutes } from './products/routes.ts';
 import { invitationRoutes } from './team/invitation-routes.ts';
@@ -47,6 +48,10 @@ export const buildApp = async (
   });
   await app.register(productRoutes, {
     prefix: '/api/businesses/:businessId/products',
+    db,
+  });
+  await app.register(invoiceRoutes, {
+    prefix: '/api/businesses/:businessId/invoices',
     db,
   });
   await app.register(invitationRoutes, { prefix: '/api/invitations', db });

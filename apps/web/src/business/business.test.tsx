@@ -48,6 +48,9 @@ const answer = (path: string, options?: RequestInit) => {
   if (path === '/api/businesses') {
     return Response.json(business ? [business] : []);
   }
+  if (business && path.includes('/invoices?')) {
+    return Response.json({ found: 0, pageCount: 1, invoices: [] });
+  }
   return business && path === `/api/businesses/${business.id}`
     ? Response.json(business)
     : Response.json({ code: 'NOT_FOUND' }, { status: 404 });
@@ -104,7 +107,7 @@ describe('business pages', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Business details' }),
+      await screen.findByRole('heading', { name: 'Invoices' }),
     ).toBeTruthy();
     expect(screen.getByRole('navigation').textContent).toContain(details.name);
     expect(saved).toHaveBeenCalledExactlyOnceWith('POST', details);
@@ -114,6 +117,9 @@ describe('business pages', () => {
     business = { ...details, id: 'b1', role: 'owner', isSuspended: false };
     open('/en/app');
 
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Business details' }),
+    );
     await type('City', 'Hamburg');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 

@@ -4,7 +4,8 @@
     "types": ["node"],
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    "rewriteRelativeImportExtensions": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "test", "prisma.config.ts", "vitest.config.ts"]
 }

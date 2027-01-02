@@ -23,6 +23,7 @@ model User {
   isOperator   Boolean      @default(false) @map("is_operator")
   sessions     Session[]
   memberships  Membership[]
+  invoices     Invoice[]
 
   @@map("users")
 }
@@ -69,6 +70,7 @@ model Business {
   invitations     Invitation[]
   clients         Client[]
   products        Product[]
+  invoices        Invoice[]
 
   @@map("businesses")
 }
@@ -94,7 +96,8 @@ model Department {
   businessId String    @map("business_id") @db.Uuid
   business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
-  members DepartmentMember[]
+  members  DepartmentMember[]
+  invoices Invoice[]
 
   @@unique([businessId, name])
   @@unique([id, businessId])
@@ -142,6 +145,7 @@ model Client {
   archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
   businessId     String    @map("business_id") @db.Uuid
   business       Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  invoices       Invoice[]
 
   @@unique([id, businessId]) // invoices will point to both columns
   @@index([businessId, name])
@@ -176,4 +180,54 @@ model Product {
 
   @@index([businessId, name])
   @@map("products")
+}
+
+enum InvoiceStatus {
+  draft
+  pending
+  sent
+  paid
+  cancelled
+}
+
+// businessId is part of both foreign keys, so the database itself makes sure
+// that the department and the client belong to the same business.
+model Invoice {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  status          InvoiceStatus @default(draft)
+  serviceStart    DateTime      @map("service_start") @db.Date
+  serviceEnd      DateTime?     @map("service_end") @db.Date
+  paymentTermDays Int           @map("payment_term_days")
+  note            String?
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById     String?       @map("created_by") @db.Uuid
+  createdBy       User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  businessId      String        @map("business_id") @db.Uuid
+  business        Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  departmentId    String        @map("department_id") @db.Uuid
+  department      Department    @relation(fields: [departmentId, businessId], references: [id, businessId])
+  clientId        String        @map("client_id") @db.Uuid
+  client          Client        @relation(fields: [clientId, businessId], references: [id, businessId])
+  lines           InvoiceLine[]
+
+  @@index([businessId, createdAt])
+  @@index([departmentId])
+  @@index([clientId])
+  @@map("invoices")
+}
+
+// Copies the values of a product, so a new price never changes an invoice.
+model InvoiceLine {
+  id                  String  @id @default(uuid(7)) @db.Uuid
+  position            Int
+  description         String
+  quantityThousandths Int     @map("quantity_thousandths")
+  unit                Unit
+  unitPriceCents      Int     @map("unit_price_cents")
+  vatRate             VatRate @map("vat_rate")
+  invoiceId           String  @map("invoice_id") @db.Uuid
+  invoice             Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@unique([invoiceId, position])
+  @@map("invoice_lines")
 }

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Field, FieldGroup } from '@/components/form';
 import type { Catalog } from './entries';
 
-type Client = {
+export type Client = {
   name: string;
   street: string;
   postalCode: string;

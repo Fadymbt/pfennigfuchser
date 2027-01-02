@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/main.ts",
-    "build": "tsc --project tsconfig.build.json",
-    "start": "node dist/main.js",
+    "start": "node src/main.ts",
     "operator": "node src/operator.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -20,6 +19,7 @@
     "@fastify/rate-limit": "^11.3.1",
     "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
+    "@pfennigfuchser/einvoice": "workspace:*",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "fastify": "^5.12.10",
