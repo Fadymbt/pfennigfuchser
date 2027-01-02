@@ -157,7 +157,7 @@ describe('clients and products', () => {
     await userEvent.selectOptions(screen.getByLabelText('Show'), 'Archived');
 
     expect(requests).toHaveBeenLastCalledWith(
-      '/products?search=x&page=1&archived=true',
+      '/products?search=x&page=1&archived=true&pageSize=20',
     );
   });
 

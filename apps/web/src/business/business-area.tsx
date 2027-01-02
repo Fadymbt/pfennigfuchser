@@ -1,6 +1,7 @@
 import {
   Building2Icon,
   ContactIcon,
+  FileTextIcon,
   NetworkIcon,
   PackageIcon,
   UsersIcon,
@@ -36,6 +37,9 @@ export const BusinessArea = () => {
       titleMenu={<BusinessSwitcher currentId={business.id} />}
       links={
         <>
+          <SideMenuLink to="invoices" icon={<FileTextIcon />}>
+            {t('invoices.title')}
+          </SideMenuLink>
           <SideMenuLink to="clients" icon={<ContactIcon />}>
             {t('clients.title')}
           </SideMenuLink>

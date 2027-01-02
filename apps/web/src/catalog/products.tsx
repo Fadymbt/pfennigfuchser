@@ -4,7 +4,7 @@ import { Field, FieldGroup, SelectField } from '@/components/form';
 import { centsToInput, formatCents, inputToCents } from '@/lib/format';
 import type { Catalog, Entry } from './entries';
 
-const units = [
+export const units = [
   'piece',
   'hour',
   'day',
@@ -12,9 +12,9 @@ const units = [
   'kilometer',
   'flatRate',
 ] as const;
-const vatRates = ['standard', 'reduced', 'zero'] as const;
+export const vatRates = ['standard', 'reduced', 'zero'] as const;
 
-type Product = {
+export type Product = {
   name: string;
   unit: (typeof units)[number];
   unitPriceCents: number;

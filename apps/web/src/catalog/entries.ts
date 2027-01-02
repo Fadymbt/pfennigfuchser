@@ -32,7 +32,12 @@ type List<Values> = {
   entries: Entry<Values>[];
 };
 
-type View = { search: string; page: number; archived: boolean };
+type View = {
+  search: string;
+  page: number;
+  archived: boolean;
+  pageSize?: number;
+};
 
 const pathOf = (businessId: string, kind: Kind) =>
   `/businesses/${businessId}/${kind}`;
@@ -45,15 +50,23 @@ const keyOf = (businessId: string, kind: Kind) => [
 export const useEntries = <Values>(
   businessId: string,
   kind: Kind,
-  { search, page, archived }: View,
+  { search, page, archived, pageSize = 20 }: View,
 ) =>
   useQuery({
-    queryKey: [...keyOf(businessId, kind), 'list', search, page, archived],
+    queryKey: [
+      ...keyOf(businessId, kind),
+      'list',
+      search,
+      page,
+      archived,
+      pageSize,
+    ],
     queryFn: async (): Promise<List<Values>> => {
       const query = new URLSearchParams({
         search,
         page: page.toString(),
         archived: archived.toString(),
+        pageSize: pageSize.toString(),
       });
       const { [kind]: entries, ...list } = (await get(
         `${pathOf(businessId, kind)}?${query.toString()}`,
@@ -62,6 +75,15 @@ export const useEntries = <Values>(
     },
     retry: retryIfNoAnswer,
     placeholderData: keepPreviousData, // no flicker between two pages
+  });
+
+/** All active entries, for the choices of a select field. */
+export const useChoices = <Values>(businessId: string, kind: Kind) =>
+  useEntries<Values>(businessId, kind, {
+    search: '',
+    page: 1,
+    archived: false,
+    pageSize: 500,
   });
 
 export const useEntry = <Values>(businessId: string, kind: Kind, id: string) =>

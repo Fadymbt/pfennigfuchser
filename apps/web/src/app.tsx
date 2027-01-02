@@ -12,6 +12,9 @@ import { NewEntryPage } from '@/catalog/new-entry-page';
 import { products } from '@/catalog/products';
 import { HomePage } from '@/home-page';
 import { AccountLanguage, AddLanguage, LanguageFromUrl } from '@/i18n/routes';
+import { InvoiceListPage } from '@/invoices/invoice-list-page';
+import { InvoicePage } from '@/invoices/invoice-page';
+import { NewInvoicePage } from '@/invoices/new-invoice-page';
 import { LandingPage } from '@/landing-page';
 import { Layout } from '@/components/layout';
 import { InvitationPage } from '@/team/invitation-page';
@@ -45,7 +48,10 @@ export const App = () => (
             <Route index element={<HomePage />} />
             <Route path="new" element={<NewBusinessPage />} />
             <Route path=":businessId" element={<BusinessArea />}>
-              <Route index element={<Navigate to="settings" replace />} />
+              <Route index element={<Navigate to="invoices" replace />} />
+              <Route path="invoices" element={<InvoiceListPage />} />
+              <Route path="invoices/new" element={<NewInvoicePage />} />
+              <Route path="invoices/:invoiceId" element={<InvoicePage />} />
               <Route path="clients" element={<ListPage {...clients} />} />
               <Route
                 path="clients/new"
