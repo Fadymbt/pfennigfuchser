@@ -14,7 +14,7 @@ type SideMenuProps = {
   children: ReactNode;
 };
 
-/** The menu is on the left, or above the page on small screens. */
+/** The menu stays on the left, or is above the page on small screens. */
 export const SideMenu = ({
   title,
   titleMenu,
@@ -24,7 +24,7 @@ export const SideMenu = ({
   <div className="flex flex-1 flex-col md:flex-row">
     <nav
       aria-label={title}
-      className="on-navy flex flex-col gap-2 border-t px-2 py-3 md:w-60 md:shrink-0 md:border-t-0"
+      className="on-navy flex flex-col gap-2 border-t px-2 py-3 md:sticky md:top-(--header-height) md:h-[calc(100svh-var(--header-height))] md:w-60 md:shrink-0 md:overflow-y-auto md:border-t-0"
     >
       <DropdownMenu>
         <DropdownMenuTrigger className="flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 text-left text-sm font-medium text-foreground hover:bg-muted [&_svg]:size-4 [&_svg]:shrink-0">

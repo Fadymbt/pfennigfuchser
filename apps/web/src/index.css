@@ -130,6 +130,9 @@
     @apply bg-background text-foreground;
   }
   html {
+    --header-height: 3.75rem;
+    /* Keeps a focused field from hiding behind the header. */
+    scroll-padding-block: calc(var(--header-height) + 1rem) 1rem;
     @apply font-sans;
   }
   h1 {
